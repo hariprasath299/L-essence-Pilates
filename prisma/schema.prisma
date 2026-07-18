@@ -1,0 +1,317 @@
+// L'Essence Pilates — complete product schema (phases/PHASE-2-data-layer.md).
+// Prisma 7: the spec's `prisma-client-js` generator no longer exists; this uses
+// the v7 `prisma-client` generator + driver adapter (see PROJECT-STATE.md
+// deviation log). Money is integer cents. Time is UTC timestamptz. Credit
+// balance is the latest CreditLedger.balanceAfter per user — never stored
+// elsewhere.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7: connection URLs live in prisma.config.ts (CLI, uses DIRECT_URL)
+// and in the PrismaPg adapter (runtime, uses pooled DATABASE_URL) — not here.
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  member
+  instructor
+  staff
+  owner
+}
+
+enum PlanCode {
+  one
+  two
+  unlimited
+  founding_two
+}
+
+enum MembershipStatus {
+  pending_presale
+  active
+  frozen
+  past_due
+  cancelled
+}
+
+enum BookingStatus {
+  booked
+  attended
+  cancelled
+  no_show
+  waitlisted
+}
+
+enum GrantSource {
+  weekly
+  pack_5
+  pack_10
+  casual
+  intro
+  refund
+  admin
+}
+
+enum LedgerReason {
+  weekly_grant
+  pack_purchase
+  casual_purchase
+  intro_purchase
+  booking_spend
+  waitlist_promote_spend
+  cancel_refund
+  expiry
+  admin_adjust
+}
+
+enum TokenPurpose {
+  password_reset
+  card_update
+}
+
+enum PresaleStatus {
+  pending_card
+  confirmed
+  missed_out
+  refunded
+  converted
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  passwordHash     String
+  phone            String?
+  role             Role     @default(member)
+  stripeCustomerId String?  @unique
+  createdAt        DateTime @default(now())
+
+  authSessions       AuthSession[]
+  actionTokens       ActionToken[]
+  membership         Membership?
+  creditGrants       CreditGrant[]
+  ledger             CreditLedger[]
+  bookings           Booking[]
+  waitlistEntries    WaitlistEntry[]
+  healthNote         HealthNote?
+  presaleClaim       PresaleClaim?
+  instructor         Instructor?
+  healthNoteAccesses HealthNoteAccess[] @relation("HealthNoteAccessSubject")
+  healthNoteReads    HealthNoteAccess[] @relation("HealthNoteAccessAccessor")
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // sha256(token + TOKEN_PEPPER); raw token only in cookie
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// password reset + one-tap card-update links
+model ActionToken {
+  id        String       @id @default(cuid())
+  tokenHash String       @unique
+  purpose   TokenPurpose
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+model Plan {
+  code             PlanCode @id
+  name             String
+  weeklyPriceCents Int // 3200 | 5600 | 8900 | 4200
+  weeklyCredits    Int? // 1 | 2 | null (unlimited) | 2
+  founding         Boolean  @default(false)
+  stripePriceId    String? // filled by scripts/stripe-setup.ts
+
+  memberships Membership[]
+}
+
+model Membership {
+  id                   String           @id @default(cuid())
+  userId               String           @unique
+  planCode             PlanCode
+  status               MembershipStatus
+  stripeSubscriptionId String?          @unique
+  stripeScheduleId     String?          @unique // founding members
+  founding             Boolean          @default(false)
+  startedAt            DateTime?
+  currentPeriodEnd     DateTime? // "renews …" in the portal
+  cancelAt             DateTime?
+  frozenUntil          DateTime?
+  freezesUsedThisYear  Int              @default(0)
+  freezeWeeksUsedTotal Int              @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+  plan Plan @relation(fields: [planCode], references: [code])
+}
+
+model CreditGrant {
+  id        String      @id @default(cuid())
+  userId    String
+  amount    Int
+  remaining Int // decremented FIFO-by-expiry on spend
+  source    GrantSource
+  grantedAt DateTime    @default(now())
+  expiresAt DateTime? // weekly/intro: +14d; pack_5: +3mo; pack_10: +6mo
+
+  user          User           @relation(fields: [userId], references: [id])
+  ledgerEntries CreditLedger[]
+
+  @@index([userId, expiresAt])
+}
+
+model ClassType {
+  id   String @id @default(cuid())
+  name String @unique // Reformer, Foundation, Strength
+
+  sessions ClassSession[]
+}
+
+model Instructor {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  userId String? @unique
+  bio    String?
+
+  user     User?          @relation(fields: [userId], references: [id])
+  sessions ClassSession[]
+}
+
+model ClassSession {
+  id           String   @id @default(cuid())
+  classTypeId  String
+  instructorId String
+  startsAt     DateTime // UTC; generated from Melbourne-local slot times
+  durationMin  Int      @default(50) // assumption — see PROJECT-STATE open questions
+  capacity     Int      @default(12)
+
+  classType         ClassType          @relation(fields: [classTypeId], references: [id])
+  instructor        Instructor         @relation(fields: [instructorId], references: [id])
+  bookings          Booking[]
+  waitlist          WaitlistEntry[]
+  healthNoteAccesses HealthNoteAccess[]
+
+  @@unique([instructorId, startsAt])
+  @@index([startsAt])
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  sessionId     String
+  status        BookingStatus
+  spendLedgerId String?       @unique // the −1 ledger row (null for unlimited-plan bookings)
+  createdAt     DateTime      @default(now())
+  cancelledAt   DateTime?
+
+  user          User           @relation(fields: [userId], references: [id])
+  session       ClassSession   @relation(fields: [sessionId], references: [id])
+  spendLedger   CreditLedger?  @relation("BookingSpendLedger", fields: [spendLedgerId], references: [id])
+  ledgerEntries CreditLedger[] @relation("CreditLedgerBooking")
+
+  @@unique([userId, sessionId]) // rebooking flips this row's status back, spending again
+  @@index([sessionId, status])
+  @@index([userId, status])
+}
+
+// APPEND-ONLY. Balance = latest balanceAfter per user.
+model CreditLedger {
+  id           String       @id @default(cuid())
+  userId       String
+  delta        Int // ±credits
+  reason       LedgerReason
+  balanceAfter Int
+  bookingId    String?
+  grantId      String?
+  note         String?
+  createdAt    DateTime     @default(now())
+
+  user           User         @relation(fields: [userId], references: [id])
+  booking        Booking?     @relation("CreditLedgerBooking", fields: [bookingId], references: [id])
+  grant          CreditGrant? @relation(fields: [grantId], references: [id])
+  spentByBooking Booking?     @relation("BookingSpendLedger")
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  sessionId String
+  userId    String
+  position  Int
+  createdAt DateTime @default(now())
+
+  session ClassSession @relation(fields: [sessionId], references: [id])
+  user    User         @relation(fields: [userId], references: [id])
+
+  @@unique([sessionId, userId])
+  @@unique([sessionId, position])
+}
+
+model HealthNote {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  textEncrypted  String // AES-256-GCM in Phase 8; plaintext forbidden in prod
+  consentVersion Int
+  consentedAt    DateTime
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+// audit: every instructor read
+model HealthNoteAccess {
+  id             String   @id @default(cuid())
+  subjectUserId  String
+  accessorUserId String
+  sessionId      String?
+  at             DateTime @default(now())
+
+  subject  User          @relation("HealthNoteAccessSubject", fields: [subjectUserId], references: [id])
+  accessor User          @relation("HealthNoteAccessAccessor", fields: [accessorUserId], references: [id])
+  session  ClassSession? @relation(fields: [sessionId], references: [id])
+
+  @@index([subjectUserId, at])
+}
+
+model PresaleClaim {
+  id                  String        @id @default(cuid())
+  userId              String        @unique
+  sequence            Int?          @unique // 1–100, assigned only on confirmation
+  status              PresaleStatus @default(pending_card)
+  stripeSetupIntentId String        @unique
+  createdAt           DateTime      @default(now())
+  confirmedAt         DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+// Stripe idempotency
+model WebhookEvent {
+  id          String   @id // stripe event id
+  type        String
+  processedAt DateTime @default(now())
+}
+
+// e.g. studio_opened_at
+model AppSetting {
+  key   String @id
+  value String
+}
