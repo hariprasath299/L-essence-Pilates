@@ -1,41 +1,39 @@
-# Phase 1 — Scaffold + design tokens
+# Phase 6 — Booking engine
 
-**Objective:** a running Next.js app with the repo layout, tooling, and the Classical design system implemented as CSS — the foundation every later phase builds on.
-**Prerequisites:** kit installed at repo root, `prototype/` present, git initialized.
-**Scope guard:** no database, no auth, no Stripe, no real pages beyond a token-proofing placeholder. Do not port marketing pages yet.
+**Objective:** book, cancel, waitlist, and attendance against real sessions, with atomic credit spend and every business rule from MASTER-PROMPT §5 enforced in the service layer.
+**Prerequisites:** Phase 5 committed.
+**Scope guard:** services + routes + tests. A bare functional list page to exercise the flow manually is fine; the real Book/Bookings tabs are Phase 7.
 
 ## Tasks
 
-1. Scaffold Next.js (App Router, TypeScript `strict: true`, `src/` directory, no Tailwind — this design system is hand-rolled CSS custom properties) with pnpm. Add: `zod`, `luxon`, `@types/luxon`, `stripe`, `@node-rs/argon2`, `resend`, `@prisma/client` + `prisma` (dev), `vitest` + `@vitest/coverage-v8` (dev), ESLint + Prettier.
-2. Repo layout (create directories with `.gitkeep` or index files):
-   ```
-   src/server/services/   # business logic (pure TS)
-   src/server/lib/        # db client, stripe client, email, time, tokens
-   src/app/(marketing)/   # public pages (later phases)
-   src/app/(app)/         # portal + staff (later phases)
-   src/app/api/           # route handlers
-   src/components/
-   src/styles/
-   scripts/
-   tests/
-   ```
-3. `src/styles/globals.css` — implement MASTER-PROMPT.md §2 exactly, cross-checked against `prototype/`'s CSS (the prototype is ground truth where they differ):
-   - CSS custom properties for the full tonal ramps (100–900) of ground `#f3f2f2`, ink `#201f1d`, accent gold `#b68235` with deep step `#7a5623`, hairline `#e3e1de`. Generate ramps in OKLCH; if the prototype ships literal ramp values, copy those.
-   - Fonts via `next/font/google`: Cormorant Garamond (400 at display sizes — never bold headings) + Lora (body 17px / 28px line-height). Justified body at ~58ch. `.tnum { font-feature-settings: "tnum" }` utility for standing figures only.
-   - `.btn-primary` (gold outline), `.btn-secondary` (neutral outline), `.btn-ghost`; 1px borders, transparent fills, 4px radius, 48px min-height in app contexts; hover/pressed tints from the ramp; global `:focus-visible` 2px gold outline offset 2px; kill default blue outlines.
-   - Kicker class: 13px uppercase, 0.08em tracking, deep gold. Plate/matte image frame class. 28px/14px spacing scale as variables.
-4. `src/server/lib/time.ts`: Luxon helpers — `MEL = 'Australia/Melbourne'`, `toMelbourne(dt)`, `melbourneDayKey(dt)` (for one-booking-per-day later), `formatClassTime(dt)`. All future code imports these; no raw `new Date()` timezone logic anywhere.
-5. `.env.example` with every var from CLAUDE.md's registry (placeholder values, commented). Confirm `.gitignore` covers `.env*`, `node_modules`, `.next`.
-6. Vitest config + one real test (e.g. `melbourneDayKey` across the 4 Oct 2026 DST boundary). `package.json` scripts: `dev`, `build`, `test`, `lint`, `seed` (stub), `stripe:setup` (stub).
-7. Placeholder home route rendering the token proof: a kicker, a Cormorant display heading, Lora justified paragraph, all three button styles, a hairline-ruled card, a `.tnum` price figure — enough to eyeball the system against `prototype/index.html` side by side.
-8. `vercel.json` with `regions: ["syd1"]` (cron entries come in Phase 4).
+1. **`src/server/services/booking.ts`:**
+   - `book(userId, sessionId)` — one serializable transaction: advisory lock on the user (ledger discipline) **and** `SELECT … FOR UPDATE` on the ClassSession row (capacity discipline). Checks, in order:
+     - session exists and `startsAt > now`;
+     - **booking window**: members (membership `active`, `frozen`, or `past_due` — booking stays enabled while past_due per spec) may book sessions starting ≤ **14 days** out; everyone else ≤ **7 days** (Melbourne-local day math via `lib/time`);
+     - not already actively booked (`@@unique([userId, sessionId])`; an existing `cancelled` row flips back to `booked` and spends again);
+     - capacity: count of `booked`+`attended` < capacity, else throw typed `SessionFull` (caller offers the waitlist);
+     - spend: `unlimited` plan → no credit spend, but enforce **one booking per Melbourne-local day** (`melbourneDayKey`); all others → `spendCredit` (frozen members may spend existing credits — the default interpretation in PROJECT-STATE; `InsufficientCredits` surfaces as a clean 422).
+   - `cancel(userId, sessionId)` — if `startsAt − now ≥ 12h`: status `cancelled` + `refundCredit` (skip for spendless unlimited bookings); inside 12h: `cancelled`, credit forfeited, no refund. Either way, if a seat was freed → `promoteWaitlist(sessionId)`.
+   - `joinWaitlist` (only when full; `position = max+1`) and `leaveWaitlist`.
+   - `promoteWaitlist(sessionId)` — walk entries in position order: attempt a book-for-them transaction (spending their credit / applying their plan rules). On `InsufficientCredits` or one-per-day conflict: email that person ("your spot came up but…", on-voice), remove the entry, try the next. First success: booked, credit spent, notified. Empty list: stop.
+   - `markAttendance(sessionId, userId, 'attended' | 'no_show')` — instructor/staff/owner guard. No-show forfeits (credit already spent; no refund).
+2. **Routes:** `GET /api/sessions?from&to` (sessions with spots remaining and, when authed, the caller's booking/waitlist state — this powers both `/timetable` and the portal in Phase 7), `POST /api/bookings`, `POST /api/bookings/:sessionId/cancel`, waitlist join/leave, `POST /api/sessions/:id/attendance`.
+3. **Timetable horizon cron** — weekly `timetable-extend` in `vercel.json`: keep 12 weeks of future sessions generated (reuses the Phase 2 generator; idempotent via the `[instructorId, startsAt]` unique).
+4. **Emails:** waitlist promotion + waitlist skip only. (Booking confirmations aren't in the spec — don't add them; note in deviation log if the client asks later.)
+
+## Tests
+
+- **Capacity race:** ~20 parallel `book` calls on a 12-capacity session → exactly 12 booked, the rest `SessionFull`, ledger shows exactly 12 spends.
+- **12-hour boundary:** cancel at 12h01m before start → refund; at 11h59m → forfeit. Ledger exact in both.
+- **Unlimited:** second same-day booking rejected; next-day allowed; day boundary tested across the 4 Oct DST change.
+- **Windows:** member at day 14 ok / day 15 rejected; casual day 7 ok / day 8 rejected.
+- **Waitlist:** promotion spends the promoted member's credit; zero-credit entrant is skipped with the next in line promoted; positions stay dense.
+- **Rebooking** a previously cancelled session spends again and yields two spend rows + one refund row in the ledger.
 
 ## Acceptance criteria
 
-- `pnpm build`, `pnpm test`, `pnpm lint` all green.
-- Placeholder page visually matches the prototype's tokens (fonts load, gold is stroke-not-fill, focus ring correct via keyboard tab).
-- `.env.example` complete; no secrets anywhere in the repo.
+Manual walkthrough (bare page or curl): book → balance −1 → cancel outside 12h → balance restored → fill a session with seeds → waitlist → cancel one → auto-promotion fires with email. Tests + build green.
 
 ## Checkpoint
 
-Update PROJECT-STATE.md (Phase 1 → complete, next step → "Execute phases/PHASE-2-data-layer.md"), then `git add -A && git commit -m "phase 1: scaffold + design tokens"`. Stop.
+Update PROJECT-STATE.md (next → PHASE-7), commit `"phase 6: booking engine"`. Stop.

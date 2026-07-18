@@ -1,7 +1,7 @@
-Resume the L'Essence Pilates build.
+Checkpoint the L'Essence Pilates build — run at the end of a phase, or any time you must stop mid-phase.
 
-1. Read CLAUDE.md, PROJECT-STATE.md, and the current phase file in `phases/` (the one PROJECT-STATE.md points at).
-2. Summarize in at most six lines: current phase, what is already committed, the recorded next step, and any open blockers or unresolved open questions that gate this phase.
-3. If the phase file has a **Decision gate**, confirm it is resolved in PROJECT-STATE.md before writing any code; if unresolved, apply the documented default and record it in the deviation log.
-4. Continue executing the current phase from the recorded **Next step**. Work only within this phase's scope — do not begin any other phase, and do not refactor beyond what the phase requires.
-5. When the phase's checkpoint criteria are met, perform the checkpoint ritual from CLAUDE.md and stop.
+1. Run `pnpm test` and `pnpm build`. Both must be green before committing; if genuinely blocked mid-phase, record the exact red state in PROJECT-STATE.md rather than committing broken work silently.
+2. Update PROJECT-STATE.md: the phase status table, new decision-log entries for decisions made this session, deviation-log entries for anything that departed from MASTER-PROMPT.md or the phase file, and a precise **Next step** a cold session could execute alone.
+3. Append a line to *Checkpoint history*: date · phase · commit summary · what remains.
+4. `git add -A && git commit -m "phase N: <summary>"`.
+5. Stop. Do not begin the next phase in this session.

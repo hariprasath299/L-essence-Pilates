@@ -37,10 +37,14 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 - Stripe account creation + AU verification (client, started ______)
 - Resend domain verification for lessence.com.au (Harry)
 - Neon project + Vercel project created, env vars set (Harry, before Phases 2 and 4 respectively)
+- **`phases/PHASE-2-data-layer.md` is missing from the kit** — the seven files on disk held phases 1, 3, 4, 5, 6, 7, 8 under shuffled names (now fixed; see deviation log). Harry must re-export the Phase 2 spec from the kit before the Phase 2 session; do not reconstruct it from memory.
 
 ## Deviation log
 
 *(entries added whenever implementation departs from MASTER-PROMPT.md or a phase file — date · what · why)*
+
+- 2026-07-18 · Kit repair: every `phases/*.md` filename mismatched its content (e.g. the Phase 4 spec was saved as `PHASE-1-scaffold (2).md`). Renamed all seven files to match their `# Phase N` headings so `/resume` and PROJECT-STATE.md references resolve to the correct spec. No file contents changed.
+- 2026-07-18 · Kit repair: `.claude/commands/checkpoint.md` actually contained the `/resume` command text. Renamed it to `resume.md` and reconstructed `checkpoint.md` verbatim from the checkpoint ritual in CLAUDE.md §Workflow + PROJECT-STATE.md's checkpoint-history format.
 
 ## Checkpoint history
 
