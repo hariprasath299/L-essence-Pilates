@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Create an account — L'Essence Pilates</title>
+<meta name="description" content="Create your L'Essence Pilates account to book classes and manage your membership." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; }
+body { margin: 0; text-wrap: pretty; background: var(--color-neutral-200); }
+.phone { max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--color-bg);
+  border-inline: 1px solid var(--color-divider); display: flex; flex-direction: column;
+  padding: calc(1.5 * var(--leading)) 20px var(--leading); box-sizing: border-box; }
+.brand { font-family: var(--font-heading); font-size: 17px; margin: 0 0 calc(1.5 * var(--leading)); }
+.kicker { display: block; font-size: 12px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 var(--half); }
+h1 { font-family: var(--font-heading); font-weight: 400; font-size: 32px; line-height: 1.15;
+  margin: 0; letter-spacing: -0.008em; }
+p { font-size: 15px; line-height: calc(0.85 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 78%, transparent); margin: var(--half) 0 0; }
+.rule { height: 1px; border: 0; margin: var(--leading) 0; background: var(--color-divider); }
+label { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-700); margin: 0 0 6px; }
+.input { width: 100%; box-sizing: border-box; min-height: 48px; }
+.btn { min-height: 48px; white-space: nowrap; }
+.btn-block { width: 100%; }
+.stack { display: flex; flex-direction: column; gap: var(--half); margin-top: var(--leading); }
+.hint { font-size: 13px; line-height: 20px; margin: 4px 0 0;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent); }
+.err { font-size: 13px; line-height: 20px; margin: 4px 0 0; color: var(--color-accent-700); display: none; }
+a { color: inherit; text-decoration-color: var(--color-accent); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <p class="brand">L'Essence Pilates</p>
+  <span class="kicker">New account</span>
+  <h1>Create your account.</h1>
+  <p>One minute, four fields. Your account books classes, holds your credits and manages your membership — no phone calls.</p>
+  <form id="form" novalidate>
+    <div class="stack">
+      <div><label for="nm">Full name</label><input class="input" id="nm" type="text" autocomplete="name" required /></div>
+      <div><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="email" required /></div>
+      <div><label for="ph">Mobile</label><input class="input" id="ph" type="tel" autocomplete="tel" />
+        <p class="hint">Only for class changes — never marketing.</p></div>
+      <div><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="new-password" required minlength="8" />
+        <p class="hint">At least 8 characters.</p></div>
+      <p class="err" id="err">Please fill in your name, a valid email, and a password of at least 8 characters.</p>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </div>
+  </form>
+  <p class="hint" style="margin-top: var(--half);">By creating an account you agree to the <a href="legal.html">terms &amp; privacy policy</a>.</p>
+  <hr class="rule" />
+  <p>Already a member? <a href="portal.html">Sign in</a>.</p>
+</div>
+<script>
+document.getElementById('form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const nm = document.getElementById('nm').value.trim();
+  const em = document.getElementById('em').value.trim();
+  const pw = document.getElementById('pw').value;
+  const ok = nm && /.+@.+\..+/.test(em) && pw.length >= 8;
+  document.getElementById('err').style.display = ok ? 'none' : 'block';
+  if (ok) {
+    sessionStorage.setItem('lp_user', JSON.stringify({ name: nm, email: em }));
+    sessionStorage.setItem('lp_signedin', '1');
+    const plan = new URLSearchParams(location.search).get('plan');
+    window.location.href = plan ? 'checkout.html?plan=' + encodeURIComponent(plan) : 'portal.html?new=1';
+  }
+});
+</script>
+</body>
+</html>

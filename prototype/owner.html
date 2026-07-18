@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Owner — L'Essence Pilates</title>
+<meta name="description" content="Owner dashboard prototype: MRR, fill rate, no-shows, outstanding credit liability." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 4vw, 56px); }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 var(--edge); }
+.kicker { display: block; font-size: 12px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 var(--half); }
+.head { padding: calc(1.5 * var(--leading)) 0 var(--leading); display: flex;
+  justify-content: space-between; align-items: baseline; gap: var(--leading); flex-wrap: wrap; }
+h1 { font-family: var(--font-heading); font-weight: 400; font-size: 32px; margin: 0; }
+.period { font-size: 13px; font-feature-settings: "tnum" 1;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+.nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--leading);
+  padding: calc(1.5 * var(--leading)) 0; }
+.num h2 { font-family: var(--font-heading); font-weight: 400; font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.05; margin: 0; font-feature-settings: "tnum" 1; }
+.num .lbl { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent); margin: 8px 0 0; line-height: 18px; }
+.delta { font-size: 13px; font-feature-settings: "tnum" 1; margin: 6px 0 0;
+  color: var(--color-accent-700); }
+.delta.dn { color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.num.liab { border-left: 2px solid var(--color-accent); padding-left: var(--half); }
+.num.liab .note { font-size: 13px; line-height: 19px; margin: 8px 0 0; max-width: 24ch;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.split2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--leading));
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); }
+h3 { font-family: var(--font-heading); font-weight: 400; font-size: 22px; margin: 0 0 var(--half); }
+.trow { display: flex; justify-content: space-between; gap: var(--half); padding: 9px 0;
+  border-bottom: 1px solid var(--color-divider); font-size: 14px; font-feature-settings: "tnum" 1; }
+.trow .k { color: color-mix(in srgb, var(--color-text) 75%, transparent); }
+.trow .v { white-space: nowrap; }
+.trow .v.warn { color: var(--color-accent-700); }
+.audit p { font-size: 13.5px; line-height: 21px; margin: 0 0 10px;
+  color: color-mix(in srgb, var(--color-text) 75%, transparent); font-feature-settings: "tnum" 1; }
+.audit p strong { font-weight: 600; color: var(--color-text); }
+.audit .why { color: var(--color-accent-700); }
+@media (max-width: 900px) { .nums { grid-template-columns: repeat(2, 1fr); } .split2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div><span class="kicker">Owner</span><h1>The numbers, weekly</h1></div>
+    <span class="period">Week of 13–19 Jul 2026 · vs previous week</span>
+  </header>
+  <hr class="rule" />
+  <section class="nums" aria-label="Key numbers">
+    <div class="num"><h2>$6,148</h2><p class="delta">▲ $312</p><p class="lbl">MRR (weekly)</p></div>
+    <div class="num"><h2>127</h2><p class="delta">▲ 5</p><p class="lbl">Active members</p></div>
+    <div class="num"><h2>84%</h2><p class="delta">▲ 2 pts</p><p class="lbl">Class fill rate</p></div>
+    <div class="num"><h2>3.1%</h2><p class="delta dn">▼ 0.4 pts</p><p class="lbl">No-show rate</p></div>
+    <div class="num liab"><h2>$4,890</h2><p class="delta dn">▲ $240</p><p class="lbl">Outstanding credit liability</p>
+      <p class="note">163 unspent credits — classes you owe and have already banked cash for.</p></div>
+  </section>
+  <hr class="rule" />
+  <section class="split2">
+    <div>
+      <h3>This week's classes</h3>
+      <div class="trow"><span class="k">6:00 weekday Reformer</span><span class="v">100% full · waitlists daily</span></div>
+      <div class="trow"><span class="k">17:30 Strength</span><span class="v">96% full</span></div>
+      <div class="trow"><span class="k">9:30 Foundation</span><span class="v">71% full</span></div>
+      <div class="trow"><span class="k">12:15 midday Reformer</span><span class="v warn">58% full — worst slot</span></div>
+      <div class="trow"><span class="k">Weekend classes</span><span class="v">88% full</span></div>
+      <h3 style="margin-top: var(--leading);">Payments</h3>
+      <div class="trow"><span class="k">Collected this week</span><span class="v">$6,022</span></div>
+      <div class="trow"><span class="k">Failed, retrying</span><span class="v warn">3 members · $154</span></div>
+      <div class="trow"><span class="k">Paused (frozen)</span><span class="v">6 memberships</span></div>
+    </div>
+    <div class="audit">
+      <h3>Audit log</h3>
+      <p><strong>Thu 14:02 · Claire</strong> granted 1 credit to R. Adler — <span class="why">"class cancelled, instructor ill"</span></p>
+      <p><strong>Thu 11:40 · Desk (Tom)</strong> manual booking, S. Whitfield into Fri 6:00 — <span class="why">"phone booking"</span></p>
+      <p><strong>Wed 16:15 · Claire</strong> freeze with override, J. Liu, 8 weeks — <span class="why">"surgery recovery — compassionate"</span></p>
+      <p><strong>Wed 9:03 · Mia</strong> capacity override, Sat 9:00 Strength 11→12 — <span class="why">"owner approved"</span></p>
+      <p><strong>Mon 8:30 · Claire</strong> price version created: Two-a-week $56→$58 from 1 Sep — <span class="why">existing members keep $56 for 60 days; old version preserved</span></p>
+    </div>
+  </section>
+  <hr class="rule" />
+  <section class="split2">
+    <div>
+      <h3>Schedule templates</h3>
+      <div class="trow"><span class="k">Weekday 6:00 · Reformer · Claire</span><span class="v">cap 12</span></div>
+      <div class="trow"><span class="k">Weekday 9:30 · Foundation · Claire</span><span class="v">cap 8</span></div>
+      <div class="trow"><span class="k">Weekday 12:15 · Reformer · Mia</span><span class="v">cap 10</span></div>
+      <div class="trow"><span class="k">Weekday 17:30 · Strength · Mia</span><span class="v">cap 11</span></div>
+      <div class="trow"><span class="k">Weekend block · Sat–Sun · Tom</span><span class="v">cap 12</span></div>
+      <h3 style="margin-top: var(--leading);">Plan versions</h3>
+      <div class="trow"><span class="k">Two-a-week v3 · $58/wk</span><span class="v">effective 1 Sep 2026</span></div>
+      <div class="trow"><span class="k">Two-a-week v2 · $56/wk · current</span><span class="v">since 4 May 2026</span></div>
+      <div class="trow"><span class="k">Founding v1 · $42/wk · locked</span><span class="v">63 members keep it</span></div>
+      <p class="period" style="display:block; margin-top: var(--half); max-width: 44ch;">A price change creates a new version; it never rewrites the old one. Members stay on the version they joined.</p>
+    </div>
+    <div>
+      <h3>Members</h3>
+      <div class="trow"><span class="k">Active memberships</span><span class="v">127</span></div>
+      <div class="trow"><span class="k">Pack holders, active</span><span class="v">48</span></div>
+      <div class="trow"><span class="k">Joined this month</span><span class="v">14</span></div>
+      <div class="trow"><span class="k">At risk — no visit in 21 days</span><span class="v warn">9</span></div>
+      <div class="trow"><span class="k">Frozen</span><span class="v">6</span></div>
+      <h3 style="margin-top: var(--leading);">Reports</h3>
+      <div class="trow"><span class="k">Attendance by class &amp; hour</span><span class="v">weekly · CSV</span></div>
+      <div class="trow"><span class="k">Retention by joining month</span><span class="v">monthly</span></div>
+      <div class="trow"><span class="k">Revenue: collected vs owed</span><span class="v">weekly</span></div>
+      <div class="trow"><span class="k">Failed payments &amp; recoveries</span><span class="v warn">3 open</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contact — L'Essence Pilates</title>
+<meta name="description" content="214 High Street, Northcote. Hours, parking, transport, phone and email." />
+<meta property="og:title" content="Contact — L'Essence Pilates" />
+<meta property="og:description" content="Two minutes from the 86 tram. First class 6:00 sharp." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 5vw, 72px); }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--edge); }
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.nav a.btn { color: var(--color-accent); }
+@media (max-width: 480px) { .nav a:not(.btn) { display: none; } }
+.kicker { display: block; font-size: 13px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half)); }
+.page-head { padding: calc(2.5 * var(--leading)) 0 calc(1.5 * var(--leading)); }
+.page-head h1 { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 64px); line-height: 1.08; letter-spacing: -0.01em;
+  margin: 0 0 0 -0.042em; text-box: trim-both cap alphabetic; }
+.page-head .sub { font-size: 17px; line-height: var(--leading); max-width: 58ch;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; }
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+.contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: calc(1.5 * var(--leading)) clamp(24px, 5vw, 96px); align-items: start;
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); }
+.contact figure { margin: 0; width: 100%; }
+.contact figure image-slot { width: 100%; aspect-ratio: 1 / 1; }
+.block { padding: 0 0 var(--leading); }
+.block h2 { font-family: var(--font-heading); font-weight: 400; font-size: 24px;
+  line-height: var(--leading); margin: 0; }
+.block p { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--half) / 2) 0 0; max-width: 52ch; font-feature-settings: "tnum" 1; }
+.block a { color: inherit; text-decoration-color: var(--color-accent); }
+.block a:hover { color: var(--color-accent-700); }
+.hours-table { border-collapse: collapse; margin-top: calc(var(--half) / 2); font-feature-settings: "tnum" 1; }
+.hours-table td { font-size: 15.5px; line-height: var(--leading); padding: 0 0 2px;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent); }
+.hours-table td:first-child { padding-right: calc(2 * var(--half)); }
+@media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+footer { padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); font-size: 13px;
+  line-height: var(--leading); color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+footer a { color: inherit; text-decoration-color: var(--color-accent); }
+footer a:hover { color: var(--color-accent-700); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html" style="text-decoration:none">L'Essence Pilates</a>
+  <a href="index.html#classes">Classes</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="membership.html">Membership</a>
+  <a href="studio.html">Studio</a>
+  <a href="faq.html">FAQ</a>
+  <a href="contact.html" aria-current="page">Contact</a>
+  <a href="presale.html">Presale</a>
+  <a class="btn btn-secondary" href="portal.html">Sign in</a>
+  <a class="btn btn-primary" href="index.html#intro">Book</a>
+</nav>
+<div class="wrap">
+  <header class="page-head">
+    <span class="kicker">Contact</span>
+    <h1>Finding the door</h1>
+    <p class="sub">214 High Street, Northcote VIC 3070 — between the bakery and the framer, black door, brass plate. If you can smell bread, you're within twenty metres.</p>
+  </header>
+  <hr class="rule" />
+  <section class="contact">
+    <figure class="plate">
+      <image-slot id="contact-map" shape="rect" role="img" aria-label="Map of the studio location" placeholder="Map — 214 High Street, corner of Mitchell Street, tram stop 31 marked"></image-slot>
+    </figure>
+    <div>
+      <div class="block">
+        <h2>Getting here</h2>
+        <p>Tram 86 to stop 31 (Mitchell Street) — two minutes' walk. By train, Croxton Station is eight minutes on foot. Driving: two-hour free parking on Mitchell Street, all-day paid parking behind the library. Bike hoops at the door.</p>
+      </div>
+      <div class="block">
+        <h2>Hours</h2>
+        <table class="hours-table">
+          <tr><td>Mon–Fri</td><td>6:00 – 19:30</td></tr>
+          <tr><td>Sat–Sun</td><td>7:00 – 12:00</td></tr>
+        </table>
+        <p>The first class of the day starts at 6:00 sharp and the door opens at 5:45. The desk is staffed whenever classes run.</p>
+      </div>
+      <div class="block">
+        <h2>Reach us</h2>
+        <p><a href="tel:+61390001214">(03) 9000 1214</a> — answered during desk hours.<br />
+        <a href="mailto:hello@lessence.com.au">hello@lessence.com.au</a> — a person replies, usually same day.<br />
+        @lessence.pilates on Instagram.</p>
+      </div>
+      <div class="block">
+        <h2>Post</h2>
+        <p>L'Essence Pilates Pty Ltd, 214 High Street, Northcote VIC 3070. ABN 12 345 678 910.</p>
+      </div>
+    </div>
+  </section>
+  <footer>© 2026 L'Essence Pilates · <a href="instructors.html">Instructors</a> · <a href="faq.html">FAQ</a> · <a href="legal.html">Terms &amp; privacy</a></footer>
+</div>
+<script src="image-slot.js"></script>
+</body>
+</html>

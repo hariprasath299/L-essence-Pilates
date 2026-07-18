@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Checkout — L'Essence Pilates</title>
+<meta name="description" content="Start your membership: account, payment, done." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 5vw, 72px); }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 var(--edge); }
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.kicker { display: block; font-size: 13px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half)); }
+.page-head { padding: calc(2 * var(--leading)) 0 var(--leading); }
+.page-head h1 { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(34px, 4vw, 52px); line-height: 1.1; letter-spacing: -0.01em;
+  margin: 0 0 0 -0.042em; text-box: trim-both cap alphabetic; }
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+.grid { display: grid; grid-template-columns: 1fr 320px; gap: calc(2 * var(--leading));
+  padding: calc(1.5 * var(--leading)) 0 calc(2.5 * var(--leading)); align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+h2 { font-family: var(--font-heading); font-weight: 400; font-size: 24px; line-height: var(--leading); margin: 0; }
+p { font-size: 15px; line-height: calc(0.85 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 78%, transparent); margin: var(--half) 0 0; }
+label { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-700); margin: 0 0 6px; }
+.input { width: 100%; box-sizing: border-box; min-height: 46px; }
+.stack { display: flex; flex-direction: column; gap: var(--half); margin-top: var(--leading); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--half); }
+.btn { min-height: 48px; white-space: nowrap; }
+.btn-block { width: 100%; }
+.summary { border: 1px solid var(--color-divider); border-radius: var(--radius-md); padding: var(--leading); }
+.summary .line { display: flex; justify-content: space-between; align-items: baseline; gap: var(--half);
+  padding: var(--half) 0; border-bottom: 1px solid var(--color-divider); font-feature-settings: "tnum" 1; }
+.summary .line:last-of-type { border-bottom: 0; }
+.summary .plan-name { font-family: var(--font-heading); font-size: 21px; margin: 0; }
+.summary .price { font-family: var(--font-heading); font-size: 26px; margin: 0; color: var(--color-accent-700); }
+.summary .price small { font-family: var(--font-body); font-size: 12px; letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.summary .fine { font-size: 13px; line-height: 20px; margin-top: var(--half);
+  color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.signedin { border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+  padding: var(--half); font-size: 14px; display: none; justify-content: space-between;
+  align-items: center; gap: var(--half); margin-top: var(--leading); }
+.err { font-size: 13px; line-height: 20px; margin: 4px 0 0; color: var(--color-accent-700); display: none; }
+.hint { font-size: 13px; line-height: 20px; margin: 4px 0 0;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent); }
+a { color: inherit; text-decoration-color: var(--color-accent); }
+a:hover { color: var(--color-accent-700); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html" style="text-decoration:none">L'Essence Pilates</a>
+  <a href="membership.html">Back to membership</a>
+</nav>
+<div class="wrap">
+  <header class="page-head">
+    <span class="kicker">Checkout · secure · AUD, GST inclusive</span>
+    <h1>Start your membership.</h1>
+  </header>
+  <hr class="rule" />
+  <div class="grid">
+    <form id="form" novalidate>
+      <section id="acct">
+        <h2>1 · Your account</h2>
+        <div class="signedin" id="signedin-box">
+          <span>Signed in as <strong id="si-name"></strong></span>
+          <a href="#" id="not-you">Not you?</a>
+        </div>
+        <div class="stack" id="acct-fields">
+          <div><label for="nm">Full name</label><input class="input" id="nm" type="text" autocomplete="name" required /></div>
+          <div><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="email" required /></div>
+          <div><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="new-password" required minlength="8" />
+            <p class="hint">At least 8 characters. Already a member? <a href="portal.html?next=checkout">Sign in instead</a>.</p></div>
+        </div>
+      </section>
+      <section style="margin-top: calc(1.5 * var(--leading));">
+        <h2>2 · Payment</h2>
+        <p>Billed weekly by direct debit from this card. Card details are held by Stripe, never by the studio.</p>
+        <div class="stack">
+          <div><label for="card">Card number</label><input class="input" id="card" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" required /></div>
+          <div class="row2">
+            <div><label for="exp">Expiry</label><input class="input" id="exp" autocomplete="cc-exp" placeholder="MM / YY" required /></div>
+            <div><label for="cvc">CVC</label><input class="input" id="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" required /></div>
+          </div>
+          <p class="err" id="err">Please complete your account details and card fields to continue.</p>
+          <button type="submit" class="btn btn-primary btn-block" id="pay">Pay — start membership</button>
+          <p class="hint">First charge today, then weekly. Cancel from your account any time — effective at the end of the paid week, no exit fee.</p>
+        </div>
+      </section>
+    </form>
+    <aside class="summary" aria-label="Order summary">
+      <span class="kicker">Your order</span>
+      <div class="line"><p class="plan-name" id="sum-name">Two a week</p><p class="price" id="sum-price">$56<small> /wk</small></p></div>
+      <div class="line"><span id="sum-detail">2 class credits each week</span></div>
+      <div class="line"><span>Due today</span><strong id="sum-today">$56</strong></div>
+      <p class="fine">Weekly credits roll over 14 days. Freeze free, twice a year. <a href="membership.html">Change plan</a></p>
+    </aside>
+  </div>
+</div>
+<script>
+const PLANS = {
+  one:       { name: 'One a week',  price: 32, detail: '1 class credit each week'  },
+  two:       { name: 'Two a week',  price: 56, detail: '2 class credits each week' },
+  unlimited: { name: 'Unlimited',   price: 89, detail: 'Every class, one booking per day' }
+};
+const key = (new URLSearchParams(location.search).get('plan') || 'two').toLowerCase();
+const plan = PLANS[key] || PLANS.two;
+document.getElementById('sum-name').textContent = plan.name;
+document.getElementById('sum-price').innerHTML = '$' + plan.price + '<small> /wk</small>';
+document.getElementById('sum-detail').textContent = plan.detail;
+document.getElementById('sum-today').textContent = '$' + plan.price;
+document.getElementById('pay').textContent = 'Pay $' + plan.price + ' — start membership';
+document.querySelector('#acct-fields a').href = 'portal.html?next=checkout&plan=' + encodeURIComponent(key);
+
+const user = JSON.parse(sessionStorage.getItem('lp_user') || 'null');
+if (user) {
+  document.getElementById('signedin-box').style.display = 'flex';
+  document.getElementById('si-name').textContent = user.name + ' (' + user.email + ')';
+  document.getElementById('acct-fields').style.display = 'none';
+  ['nm','em','pw'].forEach(id => document.getElementById(id).required = false);
+}
+document.getElementById('not-you').addEventListener('click', e => {
+  e.preventDefault();
+  sessionStorage.removeItem('lp_user');
+  document.getElementById('signedin-box').style.display = 'none';
+  document.getElementById('acct-fields').style.display = 'flex';
+  ['nm','em','pw'].forEach(id => document.getElementById(id).required = true);
+});
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  let u = JSON.parse(sessionStorage.getItem('lp_user') || 'null');
+  if (!u) {
+    const nm = document.getElementById('nm').value.trim();
+    const em = document.getElementById('em').value.trim();
+    const pw = document.getElementById('pw').value;
+    if (!(nm && /.+@.+\..+/.test(em) && pw.length >= 8)) { document.getElementById('err').style.display = 'block'; return; }
+    u = { name: nm, email: em };
+  }
+  const cardOk = document.getElementById('card').value.trim() && document.getElementById('exp').value.trim() && document.getElementById('cvc').value.trim();
+  if (!cardOk) { document.getElementById('err').style.display = 'block'; return; }
+  sessionStorage.setItem('lp_user', JSON.stringify(u));
+  sessionStorage.setItem('lp_plan', key);
+  sessionStorage.setItem('lp_signedin', '1');
+  window.location.href = 'portal.html?welcome=1';
+});
+</script>
+</body>
+</html>

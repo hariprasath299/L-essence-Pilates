@@ -1,0 +1,466 @@
+<!-- @template name="Landing" description="A one-page product landing in the system's own voice — an invented product (Quarto & Sons: an antiquarian bookbindery), a serif hero, hairline-parted columns, a plate photograph and a sign-up close" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>L'Essence Pilates — Reformer Pilates in Northcote</title>
+<meta name="description" content="Reformer Pilates in Northcote. 50-minute classes, 12 reformers, 3 instructors. Intro offer: 3 classes for $45." />
+<meta property="og:title" content="L'Essence Pilates — Reformer Pilates in Northcote" />
+<meta property="og:description" content="50-minute reformer classes, never more than 12 people. Intro offer: 3 classes for $45, valid 14 days." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/photo.jpg" />
+<script src="./ds-base.js"></script>
+<style>
+/* Template scaffolding — page layout and web-scale sizing only; every color,
+   font, radius and shadow comes from ../../styles.css. The voice is the
+   deck's, re-derived for a scrolling page: an editorial book — Cormorant
+   display over Lora text, hairline rules carrying the structure, gold
+   applied as stroke and small marks (the filled gold moments are counted:
+   one numeral), justified body in columns with real hyphenation, the
+   photograph matted like a tipped-in plate.
+
+   THE RHYTHM: a 28px leading unit (17px Lora body at ~1.65 — Lora's big
+   x-height reads a size larger than its px), 14px half-step; line-heights
+   and block margins in unit multiples, heads cap-trimmed, ?baselines/B to
+   review. The deck's seat-pinning relaxes to per-block discipline on a
+   fluid page. The system's own interface components keep their styles.css
+   leading.
+
+   THE LANDING LAWS (shared by all six systems' landing templates):
+   #1 display headers break per sentence (.line spans); #2 the landing
+   advertises an invented product played straight — classical's is
+   Quarto & Sons, an antiquarian bookbindery, written with a bench's
+   patience; #3 spacing is cluster-scoped (display leading ratio-governed
+   ≈1.08 for the serif's extenders — the display-block lattice exemption —
+   tight single-unit gaps inside a cluster, the air between sections);
+   #4 no hero eyebrow — the nav brand names the product.
+
+   Measured Cormorant/Lora values carry verbatim from the deck template:
+   optical left alignment -0.042em where caps lead a display line (the
+   normal cut — this system sets no bold display), quote hang -0.340em,
+   attribution hang -1.104em. Numbers set tabular wherever they stand as
+   figures (the system's own rule; Lora's tnum also widens word-spaces,
+   so running prose keeps its text figures). */
+:root {
+  --leading: 28px;
+  --half: 14px;
+  --edge: clamp(20px, 5vw, 72px);
+  --measure: 58ch;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--edge); }
+/* the component demo pads the masthead with its own spacing; on the page the
+   masthead's contents take the page gutter and sit on the wrap's text axis
+   (padding-only — full-width paint such as a masthead rule is untouched) */
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.nav a[aria-current='location'] { color: var(--color-accent); } /* in-page anchor, not
+   a page link — 'location' is the truthful value; carry the component's active ink */
+@media (max-width: 480px) { .nav a { display: none; } } /* phone width: the nav
+   keeps brand + the one action (layout-only — the component's look is untouched) */
+
+/* — hairline seams (the system's structure: 1px rules in the divider token,
+   solid and full-width — this system's rules do not fade) — */
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+
+/* — kicker (small caps voice, gold at the DEEP step: accent-colored small
+   text takes accent-700 — 6.0:1, where the base gold is a 3.0:1 large-text
+   value; tabular, the system's figure rule) — */
+.kicker {
+  display: block; font-size: 13px; line-height: var(--half);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-700);
+  font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half));
+}
+
+/* — masthead: the hero footage (poster placeholder stands in for the video)
+   with the nav overlaid, per the navbar reference — adapted to this system's
+   stroke-not-fill voice: transparent bar, hairline beneath, outlined action */
+.masthead { position: relative; display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100svh; background: var(--color-neutral-900); }
+.masthead > image-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.masthead .scrim { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(78deg, color-mix(in srgb, var(--color-neutral-900) 82%, transparent) 0%,
+      color-mix(in srgb, var(--color-neutral-900) 46%, transparent) 46%, transparent 74%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-neutral-900) 50%, transparent), transparent 24%); }
+.nav-over { position: relative; z-index: 2; background: transparent; color: var(--color-bg);
+  border-bottom: 0; }
+.nav-over a:hover, .nav-over a[aria-current='location'] { color: var(--color-accent-300); }
+.masthead .btn-primary { color: var(--color-bg); border-color: color-mix(in srgb, var(--color-bg) 62%, transparent); }
+.masthead .btn-primary:hover { background: color-mix(in srgb, var(--color-bg) 13%, transparent); }
+.masthead .btn-primary:active { background: color-mix(in srgb, var(--color-bg) 22%, transparent); }
+.masthead :focus-visible { outline-color: var(--color-accent-300); }
+.masthead image-slot { --slot-ink: color-mix(in srgb, var(--color-bg) 75%, transparent); color: var(--color-bg); }
+
+/* — hero — */
+.hero { position: relative; z-index: 2; width: 100%; margin-top: auto;
+  padding-block: calc(5 * var(--leading)) calc(2.75 * var(--leading)); color: var(--color-bg); }
+.hero .row .btn, .close .row .btn, .offer-band .btn { white-space: nowrap; }
+.hero .sub { color: color-mix(in srgb, var(--color-bg) 88%, transparent); }
+.display {
+  font-family: var(--font-heading); font-weight: 400; /* the normal cut — this
+     system retires bold from display sizes */
+  font-size: clamp(46px, 6.6vw, 92px);
+  line-height: clamp(49.5px, 7.13vw, 99.5px); /* law #3: ratio-governed ≈1.08 —
+     the serif's extenders; the display-block lattice exemption */
+  letter-spacing: -0.01em; margin: 0;
+  margin-left: -0.042em; /* optical left alignment — the deck's measured value for the 400 */
+  text-box: trim-both cap alphabetic;
+}
+.display .line { display: block; } /* law #1 */
+.hero .sub { font-size: 17px; line-height: var(--leading); max-width: var(--measure);
+  margin: calc(1.75 * var(--leading) - 1cap) 0 0; /* a quarter-step more than the
+     sibling systems' 1.5 — Cormorant's 400-weight descenders reach ~0.28em
+     below the display's trimmed baseline (vs ~0.2em for the sans systems),
+     so the shared value left the extenders ~5px off the sub's caps;
+     re-derived per face, as the deck's junction values are */
+  text-box: trim-both cap alphabetic; }
+.hero .row { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--leading); }
+
+/* — stat row (tabular figures; the gold fill stays COUNTED — exactly one
+   gold numeral, the deck's one-filled-moment rule; the rest set in ink) — */
+.stats { padding: calc(2.5 * var(--leading)) 0; }
+.stats .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: calc(1.5 * var(--leading)) var(--leading); }
+.stat-num { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(36px, 3.6vw, 52px); line-height: calc(2 * var(--leading));
+  font-feature-settings: "tnum" 1; color: var(--color-text);
+  margin: 0; margin-left: -0.042em; /* the class optical value for display
+     figures; a figure that LEADS with the padded tabular "1" overrides it —
+     see .lead-one below */
+  text-box: trim-both cap alphabetic; }
+.stat-num.gilt { color: var(--color-accent); } /* THE one filled gold moment —
+     3.0:1 at display size (large text; the system's documented accent value) */
+.stat-num.lead-one { margin-left: -0.129em; } /* a numeral LEADING with "1":
+     the tabular oldstyle "1" pads its bearing to 0.129em (the deck's
+     measured table), so the lead-digit compensation replaces the class
+     value — keyed on what the figure starts with, not on its color */
+.stat-label { font-size: 13px; line-height: var(--half); letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); /* small-text ink on the
+     light ground: 70% measures 5.8:1 (55% is a large-text furniture value here — 3.6:1) */
+  margin: var(--half) 0 0; }
+
+/* — the bench's columns (the deck's column grammar: JUSTIFIED Lora with
+   real hyphenation, parted by vertical hairlines at the gutter centers,
+   each side of a drawn column rule keeping a full unit of air) — */
+.features { padding: calc(3 * var(--leading)) 0 calc(2.5 * var(--leading)); }
+.cols { position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+  --col-gap: calc(2 * var(--leading)); /* a drawn column rule keeps ≥1 unit of air per side */
+  gap: calc(1.5 * var(--leading)) var(--col-gap);
+  margin-top: calc(var(--leading) - var(--half)); }
+.cols::before, .cols::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
+  background: var(--color-divider); }
+.cols::before { left: calc((100% - 2 * var(--col-gap)) / 3 + var(--col-gap) / 2 - 0.5px); }
+.cols::after { left: calc(2 * (100% - 2 * var(--col-gap)) / 3 + 1.5 * var(--col-gap) - 0.5px); }
+.col h2 { font-family: var(--font-heading); font-weight: 400;
+  font-size: 26px; line-height: var(--leading); letter-spacing: -0.005em;
+  margin: 0; text-box: trim-both cap alphabetic; }
+.col p { font-size: 15.5px; line-height: var(--leading); margin: calc(var(--leading) - 1cap) 0 0;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  text-align: justify; hyphens: auto; hyphenate-limit-chars: 6 3 3;
+  text-box: trim-both cap alphabetic; }
+
+/* — imagery split (the plate: matted, archival, a photograph ON the page —
+   the wrapper carries the grade and the mat; the portrait plate box pins
+   the bundled asset's 1093×1600 ratio so swaps cover-crop into it) — */
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--leading) clamp(24px, 5vw, 96px); align-items: center;
+  padding: calc(2 * var(--leading)) 0 calc(3 * var(--leading)); }
+.split-title { font-family: var(--font-heading); font-weight: 400;
+  font-size: 34px; line-height: calc(1.5 * var(--leading)); letter-spacing: -0.008em;
+  margin: 0; text-box: trim-both cap alphabetic; }
+.split-copy .note { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; max-width: 48ch;
+  text-align: justify; hyphens: auto; hyphenate-limit-chars: 6 3 3;
+  text-box: trim-both cap alphabetic; }
+.split-figure { margin: 0; width: min(420px, 100%); justify-self: end; } /* explicit
+   width: the slot sizes from the figure, so the figure cannot size from the
+   slot — max-width alone collapses the pair to the mat's border */
+.split-figure image-slot { width: 100%; aspect-ratio: 1093 / 1600; }
+
+/* — column plates (class + instructor imagery, matted like every photograph) — */
+.col .plate.col-plate { margin: 0 0 var(--leading); }
+.col-plate image-slot { width: 100%; aspect-ratio: 4 / 3; }
+.col-plate.portrait image-slot { aspect-ratio: 3 / 4; }
+
+/* — spring marks (the signature: class intensity encoded as counted coils —
+   gold as stroke, filled coils counted, always paired with a text label so
+   the encoding never relies on colour alone) — */
+.springs { display: flex; align-items: center; gap: 8px; margin: var(--half) 0 var(--half); }
+.spring { width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid var(--color-divider); }
+.spring.on { border-color: var(--color-accent); background: var(--color-accent-100); }
+.springs .lbl { font-size: 13px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); margin-left: 4px;
+  font-feature-settings: "tnum" 1; }
+.col .meta { font-size: 13px; line-height: var(--half); letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  font-feature-settings: "tnum" 1; margin: var(--leading) 0 0; }
+
+/* — mid-scroll offer band (the conversion moment, seen by the 40% scroller) — */
+.offer-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--half) var(--leading); padding: calc(1.5 * var(--leading)) 0; }
+.offer-band p { font-family: var(--font-heading); font-weight: 400; font-size: 24px;
+  line-height: calc(1.25 * var(--leading)); margin: 0; font-feature-settings: "tnum" 1; }
+
+/* — quote (the serif upright — this system loads no italic face and never
+   synthesizes one; hangs at the deck's measured Cormorant/Lora advances) — */
+.quote { padding: calc(2.5 * var(--leading)) 0 calc(3.5 * var(--leading)); }
+.quote blockquote {
+  font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(26px, 2.8vw, 36px); line-height: calc(1.5 * var(--leading));
+  letter-spacing: -0.005em; max-width: 34ch; margin: 0;
+  text-indent: -0.340em; /* hang the opening “ (the deck's measured advance in the 400) */
+  text-box: trim-both cap alphabetic;
+}
+.quote figcaption { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); /* 5.8:1 — see .stat-label */
+  margin: calc(2 * var(--leading) - 1cap) 0 0; /* two grid units below the quote's
+     last baseline — one reads as part of the quote block; the attribution needs air */
+  text-indent: -1.104em; /* hang the leading em-dash + space (measured in Lora Regular) */
+  text-box: trim-both cap alphabetic; }
+
+@media (max-width: 720px) {
+  /* the phone gutter (--edge bottoms out at 20px) is narrower than the hung
+     marks' measured advances, so a hung “ or em-dash would press into or past
+     the viewport edge — seat the quote flush below this width; the hang
+     returns with the wider gutter */
+  .quote blockquote, .quote figcaption { text-indent: 0; }
+}
+
+/* — close (the intro offer — the page's reason to exist; kept quiet-voiced,
+   the honesty line doing the persuading) — */
+.close { padding: calc(2.5 * var(--leading)) 0 calc(2 * var(--leading)); }
+.close h3 { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 44px); line-height: calc(1.5 * var(--leading));
+  letter-spacing: -0.008em; margin: calc(var(--leading) - var(--half)) 0 0; font-feature-settings: "tnum" 1;
+  text-box: trim-both cap alphabetic; }
+.close .sub { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; max-width: var(--measure); text-box: trim-both cap alphabetic; }
+.signup { display: flex; gap: var(--space-3); align-items: stretch; max-width: 480px;
+  margin-top: var(--leading); }
+.signup .input { flex: 1; }
+.signup .input, .signup .btn { min-height: 36px; } /* one control height floor; the row
+  stretches, so whichever of the pair is taller sets both and they read as one row */
+/* — location / hours / contact — */
+.foot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--leading);
+  padding: calc(2 * var(--leading)) 0 var(--leading); }
+.foot-grid p { font-size: 15.5px; line-height: var(--leading); margin: var(--half) 0 0;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent); }
+.foot-grid a, footer a { color: inherit; text-decoration-color: var(--color-accent); }
+.foot-grid a:hover, footer a:hover { color: var(--color-accent-700); }
+@media (max-width: 720px) { .foot-grid { grid-template-columns: 1fr; } }
+footer { padding: var(--leading) 0 calc(2 * var(--leading)); font-size: 13px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); /* 5.8:1 — see .stat-label */ }
+
+/* — responsive collapse — */
+@media (max-width: 1108px) {
+  /* three justified columns fall under ~30ch here (the wider column gutters
+     carrying the drawn rules eat the measure sooner than broadsheet's) and
+     the word spaces open into rivers — the deck's own column rule warns that
+     below ~30ch the justification gaps — so stack them while the measure
+     still reads */
+  .cols { grid-template-columns: 1fr; }
+  .cols::before, .cols::after { content: none; } /* stacked columns: the rules
+     would cross the text; the gutter's job passes to the row gap */
+  .col { max-width: 62ch; } /* a single stacked column would otherwise run the
+     full wrap (~90ch) — hold the justified measure in the readable range */
+}
+
+@media (max-width: 720px) {
+  .hero { padding-top: calc(2.5 * var(--leading)); }
+  .stats .grid { grid-template-columns: repeat(2, 1fr); justify-content: start; }
+  .split { grid-template-columns: 1fr; }
+  .split-figure { order: -1; justify-self: start; }
+}
+
+/* Review aid: the 28px rhythm drawn as hairlines — debug chrome, toggled by
+   ?baselines or the B key, never part of the look. */
+body[data-baselines] { position: relative; }
+body[data-baselines]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom,
+      color-mix(in srgb, var(--color-accent) 35%, transparent) 0 1px,
+      transparent 1px var(--leading)),
+    repeating-linear-gradient(to bottom,
+      transparent 0 var(--half),
+      color-mix(in srgb, var(--color-accent) 16%, transparent) var(--half) calc(var(--half) + 1px),
+      transparent calc(var(--half) + 1px) var(--leading));
+}
+</style>
+</head>
+<body>
+<header class="masthead" data-screen-label="Hero">
+  <image-slot id="hero-poster" shape="rect" role="img" aria-label="Hero video poster — a reformer carriage mid-glide" placeholder="Poster frame — one slow movement, a carriage gliding on its rails. 8–12 s seamless loop; this frame is frame 1."></image-slot>
+  <div class="scrim" aria-hidden="true"></div>
+  <nav class="nav nav-over">
+    <a class="nav-brand" href="index.html" style="text-decoration:none">L'Essence Pilates</a>
+    <a href="#classes" aria-current="location">Classes</a>
+    <a href="timetable.html">Timetable</a>
+    <a href="pricing.html">Pricing</a>
+  <a href="membership.html">Membership</a>
+    <a href="studio.html">Studio</a>
+  <a href="faq.html">FAQ</a>
+  <a href="contact.html">Contact</a>
+  <a href="presale.html">Presale</a>
+    <a class="btn btn-secondary" href="portal.html">Sign in</a>
+    <a class="btn btn-primary" href="#intro">Book</a>
+  </nav>
+  <section class="hero wrap">
+    <h1 class="display"><span class="line">Strength, quietly built.</span></h1>
+    <p class="sub">Reformer Pilates in Northcote. Fifty minutes on the machine, twelve reformers, never a class you can hide in.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="#intro">Book an intro class</a>
+    </div>
+  </section>
+</header>
+<div class="wrap">
+
+  <section class="stats" aria-label="The studio, by the numbers">
+    <div class="grid">
+      <div><p class="stat-num gilt lead-one">12</p><p class="stat-label">Reformers, one per person</p></div>
+      <div><p class="stat-num">50</p><p class="stat-label">Minutes, door to door</p></div>
+      <div><p class="stat-num">3</p><p class="stat-label">Instructors, all comprehensively certified</p></div>
+      <div><p class="stat-num">34</p><p class="stat-label">Classes on the weekly timetable</p></div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="features" id="method">
+    <span class="kicker">The method</span>
+    <div class="cols">
+      <div class="col">
+        <h2>The machine</h2>
+        <p>A reformer is a sprung carriage that glides on rails inside a timber frame, with a footbar at one end and straps at the other. You push, pull and hold against the springs’ resistance. It was designed by Joseph Pilates in 1914 and has barely needed changing since.</p>
+      </div>
+      <div class="col">
+        <h2>The springs</h2>
+        <p>Springs are colour-coded by resistance, and resistance is the whole point: more spring makes some exercises harder and others easier. Your instructor sets them for you until you know why. Nothing about it requires flexibility, experience or being good at gyms.</p>
+      </div>
+      <div class="col">
+        <h2>The hour</h2>
+        <p>Classes run 50 minutes, follow a set sequence, and work the whole body with particular attention to trunk and hip control. You will not jump, you will not sweat through your shirt, and you will feel muscles you could not previously name.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="classes">
+    <span class="kicker">Classes</span>
+    <div class="cols">
+      <div class="col">
+        <figure class="plate col-plate"><image-slot id="class-foundation" shape="rect" role="img" aria-label="Foundation class" placeholder="Photograph — a Foundation class, instructor at the footbar"></image-slot></figure>
+        <div class="springs" aria-hidden="true"><span class="spring on"></span><span class="spring"></span><span class="spring"></span><span class="lbl">1 spring · light</span></div>
+        <h2>Foundation</h2>
+        <p>Your first four to six weeks. The machine, the spring settings, the vocabulary, and how to move your spine and hips with control. Slower on purpose — everything you do later is built here.</p>
+        <p class="meta">50 min · no experience assumed</p>
+      </div>
+      <div class="col">
+        <figure class="plate col-plate"><image-slot id="class-reformer" shape="rect" role="img" aria-label="Reformer class" placeholder="Photograph — the room mid-sequence, carriages in motion"></image-slot></figure>
+        <div class="springs" aria-hidden="true"><span class="spring on"></span><span class="spring on"></span><span class="spring"></span><span class="lbl">2 springs · medium</span></div>
+        <h2>Reformer</h2>
+        <p>The core of the timetable: a full-body class through the classical sequence — footwork, the hundred, long stretch, teaser — at working pace, with options up and down at every station.</p>
+        <p class="meta">50 min · after Foundation</p>
+      </div>
+      <div class="col">
+        <figure class="plate col-plate"><image-slot id="class-strength" shape="rect" role="img" aria-label="Strength class" placeholder="Photograph — loaded footwork on heavy springs"></image-slot></figure>
+        <div class="springs" aria-hidden="true"><span class="spring on"></span><span class="spring on"></span><span class="spring on"></span><span class="lbl">3 springs · heavy</span></div>
+        <h2>Strength</h2>
+        <p>Heavier springs, slower tempo, fewer exercises done harder. Loaded footwork, jumpboard intervals and long holds. For regulars who want the machine to push back.</p>
+        <p class="meta">50 min · 12 classes’ experience</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="offer-band" aria-label="Intro offer">
+    <p>New here? Three classes, $45, valid 14 days.</p>
+    <a class="btn btn-primary" href="#intro">Book your intro</a>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="split" id="studio">
+    <div class="split-copy">
+      <span class="kicker">The studio</span>
+      <h2 class="split-title">Twelve reformers. On purpose.</h2>
+      <p class="note">One room on High Street, Northcote: twelve maple-framed reformers with towers, set far enough apart that nobody shares your air. Small is not a compromise — at twelve, an instructor can see every carriage in the room and correct yours by name. Boxes, jumpboards and grip socks live on the shelf; bring nothing but shoes you can take off.</p>
+    </div>
+    <figure class="split-figure plate">
+      <image-slot id="photo-studio" shape="rect" role="img" aria-label="Studio photograph" placeholder="Studio photograph — the row of reformers in morning light"></image-slot>
+    </figure>
+  </section>
+
+  <section class="features" id="instructors">
+    <span class="kicker">Instructors</span>
+    <div class="cols">
+      <div class="col">
+        <figure class="plate col-plate portrait"><image-slot id="instructor-claire" shape="rect" role="img" aria-label="Claire Duval" placeholder="Portrait — Claire Duval"></image-slot></figure>
+        <h2>Claire Duval</h2>
+        <p>Founder. Comprehensively certified (Polestar, 2014); 600-hour apparatus training. Ten years teaching in Melbourne studios before opening her own. Teaches most mornings and takes every Foundation intake herself.</p>
+      </div>
+      <div class="col">
+        <figure class="plate col-plate portrait"><image-slot id="instructor-mia" shape="rect" role="img" aria-label="Mia Okafor" placeholder="Portrait — Mia Okafor"></image-slot></figure>
+        <h2>Mia Okafor</h2>
+        <p>Comprehensively certified (BASI, 2019), with a clinical background in exercise physiology. Runs the Strength classes and the prenatal adaptations. Will notice the shoulder you didn’t mention.</p>
+      </div>
+      <div class="col">
+        <figure class="plate col-plate portrait"><image-slot id="instructor-tom" shape="rect" role="img" aria-label="Tom Reyes" placeholder="Portrait — Tom Reyes"></image-slot></figure>
+        <h2>Tom Reyes</h2>
+        <p>Comprehensively certified (Polestar, 2021). Came to Pilates from distance running and an uncooperative back, which is exactly the story half the room walks in with. Evenings and weekends.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="close" id="intro">
+    <span class="kicker">The intro offer</span>
+    <h3>Three classes. Forty-five dollars. Fourteen days.</h3>
+    <p class="sub">Enough to learn the machine and decide honestly whether this is your studio. New clients only; credits start at your first class, not at purchase. That is the whole deal — no auto-renew, nothing to cancel.</p>
+    <div class="row" style="display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--leading);">
+      <a class="btn btn-primary" href="timetable.html">Book your intro — $45</a>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="foot-grid" aria-label="Location, hours and contact">
+    <div>
+      <span class="kicker">Find us</span>
+      <p>214 High Street<br />Northcote VIC 3070<br />Two minutes from the 86 tram; two-hour parking on Mitchell Street.</p>
+    </div>
+    <div>
+      <span class="kicker">Hours</span>
+      <p>Mon–Fri · 6:00–19:30<br />Sat–Sun · 7:00–12:00<br />First class of the day is 6:00 sharp.</p>
+    </div>
+    <div>
+      <span class="kicker">Contact</span>
+      <p><a href="mailto:hello@lessence.com.au">hello@lessence.com.au</a><br /><a href="tel:+61390001214">(03) 9000 1214</a><br />@lessence.pilates</p>
+    </div>
+  </section>
+
+  <footer>© 2026 L'Essence Pilates · ABN 12 345 678 910 · <a href="studio.html">Studio</a> · <a href="instructors.html">Instructors</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Terms &amp; privacy</a></footer>
+</div>
+<script src="image-slot.js"></script>
+<script>
+// Review aid: baseline-grid overlay — add ?baselines to the URL, or press B to toggle.
+(() => {
+  if (new URLSearchParams(location.search).has('baselines')) document.body.setAttribute('data-baselines', '');
+  addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if ((e.key === 'b' || e.key === 'B') && !e.metaKey && !e.ctrlKey && !e.altKey) document.body.toggleAttribute('data-baselines');
+  });
+})();
+</script>
+</body>
+</html>

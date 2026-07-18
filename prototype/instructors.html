@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Instructors — L'Essence Pilates</title>
+<meta name="description" content="Three instructors, all comprehensively certified. Who they are and when they teach." />
+<meta property="og:title" content="Instructors — L'Essence Pilates" />
+<meta property="og:description" content="Claire Duval, Mia Okafor and Tom Reyes — comprehensively certified, between them at every hour on the timetable." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 5vw, 72px); }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--edge); }
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.nav a.btn { color: var(--color-accent); }
+@media (max-width: 480px) { .nav a:not(.btn) { display: none; } }
+.kicker { display: block; font-size: 13px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half)); }
+.page-head { padding: calc(2.5 * var(--leading)) 0 calc(1.5 * var(--leading)); }
+.page-head h1 { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 64px); line-height: 1.08; letter-spacing: -0.01em;
+  margin: 0 0 0 -0.042em; text-box: trim-both cap alphabetic; }
+.page-head .sub { font-size: 17px; line-height: var(--leading); max-width: 58ch;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; }
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+.profile { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--leading) clamp(24px, 5vw, 96px); align-items: start;
+  padding: calc(2 * var(--leading)) 0; border-bottom: 1px solid var(--color-divider); }
+.profile:last-of-type { border-bottom: 0; }
+.profile figure { margin: 0; width: min(360px, 100%); }
+.profile figure image-slot { width: 100%; aspect-ratio: 4 / 5; }
+.profile h2 { font-family: var(--font-heading); font-weight: 400; font-size: 34px;
+  line-height: calc(1.5 * var(--leading)); letter-spacing: -0.008em; margin: 0;
+  text-box: trim-both cap alphabetic; }
+.cred { font-size: 13px; line-height: var(--half); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-700); font-feature-settings: "tnum" 1; margin: var(--half) 0 0; }
+.profile p.bio { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: var(--leading) 0 0; max-width: 56ch; text-align: justify; hyphens: auto; }
+.teaches { font-size: 14px; line-height: calc(0.75 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  font-feature-settings: "tnum" 1; margin: var(--leading) 0 0; }
+.teaches a { color: inherit; text-decoration-color: var(--color-accent); }
+.teaches a:hover { color: var(--color-accent-700); }
+@media (max-width: 720px) { .profile { grid-template-columns: 1fr; } .profile figure { width: min(280px, 100%); } }
+footer { padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); font-size: 13px;
+  line-height: var(--leading); color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+footer a { color: inherit; text-decoration-color: var(--color-accent); }
+footer a:hover { color: var(--color-accent-700); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html" style="text-decoration:none">L'Essence Pilates</a>
+  <a href="index.html#classes">Classes</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="membership.html">Membership</a>
+  <a href="studio.html">Studio</a>
+  <a href="faq.html">FAQ</a>
+  <a href="contact.html">Contact</a>
+  <a href="presale.html">Presale</a>
+  <a class="btn btn-secondary" href="portal.html">Sign in</a>
+  <a class="btn btn-primary" href="index.html#intro">Book</a>
+</nav>
+<div class="wrap">
+  <header class="page-head">
+    <span class="kicker">Instructors</span>
+    <h1>Three of us. That's deliberate.</h1>
+    <p class="sub">Every class is taught by one of three people, all comprehensively certified — the 450-plus-hour apparatus qualification, not the weekend mat course. Small teaching team, consistent teaching.</p>
+  </header>
+  <hr class="rule" />
+  <article class="profile" id="claire" data-screen-label="Claire Duval">
+    <figure class="plate"><image-slot id="portrait-claire" shape="rect" role="img" aria-label="Claire Duval" placeholder="Portrait — Claire, at the footbar, not looking at camera"></image-slot></figure>
+    <div>
+      <h2>Claire Duval</h2>
+      <p class="cred">Founder · Polestar comprehensive, 2014 · 600 apparatus hours</p>
+      <p class="bio">Claire taught for ten years across three Melbourne studios before opening her own, and the studio is a list of everything she promised herself she'd do differently: twelve machines, no mirrors, no music you have to shout over. She takes every Foundation intake personally, because the first six weeks decide whether Pilates becomes something you do or something you did.</p>
+      <p class="bio">Ask her about spring settings. Budget ten minutes.</p>
+      <p class="teaches">Teaches: weekday mornings, 6:00–12:15 · <a href="timetable.html">See her classes</a></p>
+    </div>
+  </article>
+  <article class="profile" id="mia" data-screen-label="Mia Okafor">
+    <figure class="plate"><image-slot id="portrait-mia" shape="rect" role="img" aria-label="Mia Okafor" placeholder="Portrait — Mia, mid-demonstration on the carriage"></image-slot></figure>
+    <div>
+      <h2>Mia Okafor</h2>
+      <p class="cred">BASI comprehensive, 2019 · BSc Exercise Physiology</p>
+      <p class="bio">Mia came from clinical exercise physiology, where "it hurts when I do this" is the start of the conversation, not the end of it. She runs the Strength programme and all prenatal adaptations, and keeps a written note on every injury flag in the room. She will notice the shoulder you didn't mention, usually within one class.</p>
+      <p class="teaches">Teaches: weekday middays and Strength evenings · <a href="timetable.html">See her classes</a></p>
+    </div>
+  </article>
+  <article class="profile" id="tom" data-screen-label="Tom Reyes">
+    <figure class="plate"><image-slot id="portrait-tom" shape="rect" role="img" aria-label="Tom Reyes" placeholder="Portrait — Tom, setting springs between classes"></image-slot></figure>
+    <div>
+      <h2>Tom Reyes</h2>
+      <p class="cred">Polestar comprehensive, 2021</p>
+      <p class="bio">Tom was a distance runner with an uncooperative back, which is the story half the room walks in with. Two years of reformer work fixed what three physios had managed to rent. He retrained, then kept the runner's habit of counting everything — expect precise reps, precise tempo, and a dry joke at exactly the moment you need one.</p>
+      <p class="teaches">Teaches: weekday evenings and weekends · <a href="timetable.html">See his classes</a></p>
+    </div>
+  </article>
+  <footer>© 2026 L'Essence Pilates · 214 High Street, Northcote · <a href="studio.html">Studio</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Terms &amp; privacy</a></footer>
+</div>
+<script src="image-slot.js"></script>
+</body>
+</html>

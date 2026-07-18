@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Front desk — L'Essence Pilates</title>
+<meta name="description" content="Staff console prototype: one-tap check-in roster." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; }
+body { margin: 0; text-wrap: pretty; }
+.app { display: grid; grid-template-columns: 300px 1fr; min-height: 100dvh; }
+.side { border-right: 1px solid var(--color-divider); padding: var(--leading) 20px; }
+.main { padding: var(--leading) clamp(20px, 3vw, 48px); max-width: 860px; }
+.brand { font-family: var(--font-heading); font-size: 17px; margin: 0 0 var(--leading); }
+.kicker { display: block; font-size: 12px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 var(--half); }
+h1 { font-family: var(--font-heading); font-weight: 400; font-size: 30px; line-height: 1.15;
+  margin: 0; letter-spacing: -0.008em; font-feature-settings: "tnum" 1; }
+.sess { display: block; width: 100%; text-align: left; background: none; border: 0;
+  border-bottom: 1px solid var(--color-divider); padding: var(--half) 4px; cursor: pointer;
+  font-family: var(--font-body); font-size: 14px; color: var(--color-text);
+  font-feature-settings: "tnum" 1; }
+.sess:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+.sess:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.sess[aria-current="true"] { color: var(--color-accent-700); border-left: 2px solid var(--color-accent); padding-left: 8px; }
+.sess .who { display: block; font-size: 12px; color: color-mix(in srgb, var(--color-text) 65%, transparent); margin-top: 2px; }
+.sync { font-size: 12px; font-feature-settings: "tnum" 1;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent); margin-top: var(--leading); }
+.sync.q { color: var(--color-accent-700); }
+.meta { font-size: 14px; color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin: 6px 0 0; font-feature-settings: "tnum" 1; }
+.roster { margin-top: var(--leading); border-top: 1px solid var(--color-divider); }
+.row { display: flex; align-items: center; gap: var(--half); padding: 10px 0;
+  border-bottom: 1px solid var(--color-divider); }
+.row .name { font-size: 16px; min-width: 180px; }
+.row .flags { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; }
+.tag { font-size: 12px; }
+.row .spot { font-size: 13px; font-feature-settings: "tnum" 1; white-space: nowrap;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent); min-width: 34px; }
+.checkin { min-width: 128px; min-height: 44px; white-space: nowrap; }
+.checkin.done { color: var(--color-accent-700); border-color: transparent; background: var(--color-accent-100); }
+.counts { display: flex; gap: var(--leading); margin-top: var(--half); font-feature-settings: "tnum" 1;
+  font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+@media (max-width: 760px) { .app { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid var(--color-divider); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <p class="brand">L'Essence · Desk</p>
+    <input class="input" id="search" type="search" placeholder="Search name, email, phone" aria-label="Member search" style="width:100%; box-sizing:border-box; min-height:44px; margin-bottom: var(--half);" />
+    <div id="results"></div>
+    <span class="kicker">Today · Thu 16 Jul</span>
+    <div id="sessions"></div>
+    <p class="sync" id="sync">Synced · just now</p>
+  </aside>
+  <main class="main" id="view-roster">
+    <span class="kicker">Current session</span>
+    <h1 id="s-title">6:00 Reformer — Claire</h1>
+    <p class="meta" id="s-meta">12 booked · door opened 5:45</p>
+    <div class="counts"><span id="c-in">0 checked in</span><span id="c-out">12 expected</span></div>
+    <div class="roster" id="roster"></div>
+  </main>
+  <main class="main" id="view-member" hidden>
+    <span class="kicker"><a href="#" id="back-roster" style="color:inherit; text-decoration-color: var(--color-accent);">← Check-in</a></span>
+    <h1 id="m-name">—</h1>
+    <p class="meta" id="m-sub">—</p>
+    <div class="counts" id="m-flags" style="text-transform:none; letter-spacing:0;"></div>
+    <div class="roster" id="m-ledger"></div>
+    <div style="display:flex; gap: var(--half); margin-top: var(--leading); flex-wrap: wrap;">
+      <button type="button" class="btn btn-secondary act" data-act="Grant 1 credit" style="white-space:nowrap;">Grant credit</button>
+      <button type="button" class="btn btn-secondary act" data-act="Freeze membership" style="white-space:nowrap;">Freeze</button>
+      <button type="button" class="btn btn-secondary act" data-act="Manual booking" style="white-space:nowrap;">Manual booking</button>
+    </div>
+    <div id="act-box" hidden style="margin-top: var(--half); max-width: 460px;">
+      <label for="act-reason" style="display:block; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--color-accent-700); margin:0 0 6px;">Reason — required, logged</label>
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="act-reason" type="text" style="flex:1; min-height:44px;" />
+        <button type="button" class="btn btn-primary" id="act-go" style="min-height:44px; white-space:nowrap;">Confirm</button>
+      </div>
+    </div>
+    <p class="sync" id="m-log"></p>
+  </main>
+</div>
+<script>
+const SESSIONS = [
+  { t: '6:00', c: 'Reformer', i: 'Claire', n: 12 },
+  { t: '7:00', c: 'Reformer', i: 'Claire', n: 12 },
+  { t: '9:30', c: 'Foundation', i: 'Claire', n: 8 },
+  { t: '12:15', c: 'Reformer', i: 'Mia', n: 10 },
+  { t: '17:30', c: 'Strength', i: 'Mia', n: 11 },
+  { t: '18:30', c: 'Reformer', i: 'Tom', n: 12 },
+];
+const FIRST = ['Ana','Priya','Louise','Marcus','Jenny','Sam','Grace','Theo','Nadia','Oliver','Ruth','Dev'];
+const LAST = ['Marchetti','Shah','Bennett','Cole','Liu','Whitfield','Okonkwo','Papas','Reid','Fenton','Adler','Nair'];
+// flags: i = injury note, p = payment flag — visible without a second tap, quiet tone
+const FLAGS = { 'Ana Marchetti': ['i:Left shoulder — no overhead load'], 'Sam Whitfield': ['p:Card bounced Tue — friendly word'], 'Ruth Adler': ['i:Prenatal 24 wks'] };
+let current = 0, offline = false, queue = 0;
+const state = SESSIONS.map((s, si) => FIRST.slice(0, s.n).map((f, i) => ({ name: f + ' ' + LAST[(i + si) % 12], in: false })));
+function sessions() {
+  const el = document.getElementById('sessions'); el.innerHTML = '';
+  SESSIONS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'sess'; b.setAttribute('aria-current', String(i === current));
+    b.innerHTML = s.t + ' ' + s.c + '<span class="who">' + s.i + ' · ' + s.n + ' booked</span>';
+    b.addEventListener('click', () => { current = i; render(); });
+    el.appendChild(b);
+  });
+}
+function render() {
+  sessions();
+  const s = SESSIONS[current];
+  document.getElementById('s-title').textContent = s.t + ' ' + s.c + ' — ' + s.i;
+  document.getElementById('s-meta').textContent = s.n + ' booked';
+  const r = document.getElementById('roster'); r.innerHTML = '';
+  state[current].forEach(m => {
+    const row = document.createElement('div'); row.className = 'row';
+    const flags = (FLAGS[m.name] || []).map(f => {
+      const [k, txt] = [f[0], f.slice(2)];
+      return '<span class="tag ' + (k === 'i' ? 'tag-accent' : 'tag-outline') + '">' + txt + '</span>';
+    }).join('');
+    row.innerHTML = '<span class="name">' + m.name + '</span><span class="flags">' + flags + '</span>';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ' + (m.in ? 'checkin done' : 'btn-primary checkin');
+    btn.textContent = m.in ? 'Checked in ✓' : 'Check in';
+    btn.addEventListener('click', () => { // one tap, optimistic, reversible — no confirmation, no spinner
+      m.in = !m.in;
+      if (offline) { queue += 1; syncUi(); }
+      render();
+    });
+    row.appendChild(btn);
+    r.appendChild(row);
+  });
+  const done = state[current].filter(m => m.in).length;
+  document.getElementById('c-in').textContent = done + ' checked in';
+  document.getElementById('c-out').textContent = (s.n - done) + ' expected';
+}
+function syncUi() {
+  const el = document.getElementById('sync');
+  el.textContent = offline ? (queue + ' check-ins queued — will sync when back online') : 'Synced · just now';
+  el.classList.toggle('q', offline);
+}
+// prototype: press O to simulate wifi drop; check-ins keep working and queue quietly
+addEventListener('keydown', e => { if (e.key === 'o' || e.key === 'O') { offline = !offline; if (!offline) queue = 0; syncUi(); } });
+const MEMBERS = [
+  { n: 'Ana Marchetti', e: 'ana.m@gmail.com', p: '0412 771 043', plan: 'Two-a-week · renews Mon', bal: 3, flags: ['Injury: left shoulder — no overhead load'], led: [['−1 booked · Reformer Thu 6:00', 'Mon 13 Jul'], ['+2 weekly grant', 'Mon 13 Jul'], ['−1 attended · Foundation', 'Fri 10 Jul']] },
+  { n: 'Sam Whitfield', e: 'samw@outlook.com', p: '0433 208 517', plan: '10 pack · 4 left · expires 12 Sep', bal: 4, flags: ['Payment: card bounced Tue — friendly word, retry Fri'], led: [['−1 attended · Reformer', 'Tue 14 Jul'], ['−1 attended · Strength', 'Sat 11 Jul']] },
+  { n: 'Ruth Adler', e: 'ruth.adler@gmail.com', p: '0401 559 220', plan: 'One-a-week · renews Wed', bal: 1, flags: ['Prenatal 24 wks — adaptations, Mia\u2019s classes'], led: [['+1 weekly grant', 'Wed 15 Jul'], ['−1 attended · Reformer', 'Thu 9 Jul']] },
+];
+const search = document.getElementById('search'), results = document.getElementById('results');
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase(); results.innerHTML = '';
+  if (q.length < 2) return;
+  MEMBERS.filter(m => (m.n + m.e + m.p).toLowerCase().includes(q)).forEach(m => {
+    const b = document.createElement('button'); b.className = 'sess';
+    b.innerHTML = m.n + '<span class="who">' + m.plan + '</span>';
+    b.addEventListener('click', () => openMember(m));
+    results.appendChild(b);
+  });
+});
+let curAct = '';
+function openMember(m) {
+  document.getElementById('view-roster').hidden = true;
+  document.getElementById('view-member').hidden = false;
+  document.getElementById('m-name').textContent = m.n;
+  document.getElementById('m-sub').textContent = m.plan + ' · ' + m.bal + (m.bal === 1 ? ' credit' : ' credits') + ' · ' + m.e + ' · ' + m.p;
+  document.getElementById('m-flags').innerHTML = m.flags.map(f => '<span class="tag tag-accent">' + f + '</span>').join(' ');
+  document.getElementById('m-ledger').innerHTML = m.led.map(l => '<div class="row"><span class="name" style="min-width:0; flex:1;">' + l[0] + '</span><span class="spot">' + l[1] + '</span></div>').join('');
+  document.getElementById('m-log').textContent = ''; document.getElementById('act-box').hidden = true;
+}
+document.getElementById('back-roster').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('view-member').hidden = true;
+  document.getElementById('view-roster').hidden = false;
+});
+document.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => {
+  curAct = b.dataset.act; document.getElementById('act-box').hidden = false;
+  document.getElementById('act-reason').focus();
+}));
+document.getElementById('act-go').addEventListener('click', () => {
+  const r = document.getElementById('act-reason').value.trim();
+  if (!r) { document.getElementById('act-reason').focus(); return; }
+  document.getElementById('m-log').textContent = 'Logged · ' + curAct + ' · “' + r + '” · by Desk (Tom), Thu 16 Jul — visible in the owner\u2019s audit log';
+  document.getElementById('act-box').hidden = true; document.getElementById('act-reason').value = '';
+});
+render();
+</script>
+</body>
+</html>

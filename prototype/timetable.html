@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Timetable — L'Essence Pilates</title>
+<meta name="description" content="The weekly reformer timetable. Filter by day, class or instructor and book in one tap." />
+<meta property="og:title" content="Timetable — L'Essence Pilates" />
+<meta property="og:description" content="34 reformer classes a week in Northcote. First class 6:00 sharp." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 5vw, 72px); }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--edge); }
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.nav a.btn { color: var(--color-accent); }
+@media (max-width: 480px) { .nav a:not(.btn) { display: none; } }
+.kicker { display: block; font-size: 13px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half)); }
+.page-head { padding: calc(2.5 * var(--leading)) 0 calc(1.5 * var(--leading)); }
+.page-head h1 { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 64px); line-height: 1.08; letter-spacing: -0.01em;
+  margin: 0 0 0 -0.042em; text-box: trim-both cap alphabetic; }
+.page-head .sub { font-size: 17px; line-height: var(--leading); max-width: 58ch;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; }
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--half) var(--leading);
+  padding: var(--leading) 0; }
+.filters .seg { flex-wrap: wrap; }
+.filters select.input { min-height: 36px; width: auto; flex: 0 0 auto; }
+.count { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-feature-settings: "tnum" 1; color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin-left: auto; white-space: nowrap; }
+.sched { padding: 0 0 calc(2 * var(--leading)); }
+.sched .table { width: 100%; }
+.sched td, .sched th { vertical-align: middle; }
+.t-time { font-feature-settings: "tnum" 1; white-space: nowrap; width: 1%; }
+.t-class { font-family: var(--font-heading); font-size: 20px; white-space: nowrap; }
+.t-avail { white-space: nowrap; font-feature-settings: "tnum" 1; }
+.t-avail .low { color: var(--color-accent-700); }
+.t-avail .wait { color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.t-book { text-align: right; width: 1%; }
+.t-book .btn { white-space: nowrap; }
+.empty { padding: calc(1.5 * var(--leading)) 0; font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+@media (max-width: 640px) { .t-instr { display: none; } .filters select.input { flex: 1; } }
+footer { padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); font-size: 13px;
+  line-height: var(--leading); color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+footer a { color: inherit; text-decoration-color: var(--color-accent); }
+footer a:hover { color: var(--color-accent-700); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html" style="text-decoration:none">L'Essence Pilates</a>
+  <a href="index.html#classes">Classes</a>
+  <a href="timetable.html" aria-current="page">Timetable</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="membership.html">Membership</a>
+  <a href="index.html#studio">Studio</a>
+  <a href="faq.html">FAQ</a>
+  <a href="contact.html">Contact</a>
+  <a href="presale.html">Presale</a>
+  <a class="btn btn-secondary" href="portal.html">Sign in</a>
+  <a class="btn btn-primary" href="index.html#intro">Book</a>
+</nav>
+<div class="wrap">
+  <header class="page-head">
+    <span class="kicker">This week · 34 classes</span>
+    <h1>Timetable</h1>
+    <p class="sub">Book from the row — one tap, one credit. Cancel up to 12 hours before class and the credit comes straight back.</p>
+  </header>
+  <hr class="rule" />
+  <section class="filters" aria-label="Filter the timetable">
+    <div class="seg" id="dayseg" aria-label="Day"></div>
+    <select class="input" id="f-type" aria-label="Class type">
+      <option value="">All classes</option><option>Foundation</option><option>Reformer</option><option>Strength</option>
+    </select>
+    <select class="input" id="f-instr" aria-label="Instructor">
+      <option value="">All instructors</option><option>Claire Duval</option><option>Mia Okafor</option><option>Tom Reyes</option>
+    </select>
+    <span class="count" id="count"></span>
+  </section>
+  <hr class="rule" />
+  <section class="sched" aria-live="polite">
+    <table class="table">
+      <thead><tr><th class="t-time">Time</th><th>Class</th><th class="t-instr">Instructor</th><th class="t-avail">Availability</th><th class="t-book"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>Nothing matches those filters today. Try another day — Reformer runs every day of the week.</p>
+  </section>
+  <footer>© 2026 L'Essence Pilates · 214 High Street, Northcote · <a href="index.html">Home</a></footer>
+</div>
+<script>
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const C = 'Claire Duval', M = 'Mia Okafor', T = 'Tom Reyes';
+// spots: number remaining; 0 = waitlist
+const WEEKDAY = [
+  ['6:00','Reformer',C,3],['7:00','Reformer',C,0],['9:30','Foundation',C,5],
+  ['12:15','Reformer',M,7],['17:30','Strength',M,1],['18:30','Reformer',T,2],
+];
+const WEEKEND = [['7:00','Reformer',T,0],['8:00','Foundation',C,4],['9:00','Strength',M,2],['10:00','Reformer',T,6]];
+const DATA = DAYS.flatMap((d,i) => (i < 5 ? WEEKDAY : WEEKEND.slice(0, 2)).map(r => ({day:d, time:r[0], type:r[1], instr:r[2], spots:r[3]})));
+let day = DAYS[Math.min(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1, 6)];
+const seg = document.getElementById('dayseg');
+DAYS.forEach(d => {
+  const lab = document.createElement('label');
+  lab.className = 'seg-opt';
+  const inp = document.createElement('input');
+  inp.type = 'radio'; inp.name = 'day'; inp.value = d;
+  inp.addEventListener('change', () => { day = d; render(); });
+  lab.appendChild(inp); lab.appendChild(document.createTextNode(d));
+  seg.appendChild(lab);
+});
+const fType = document.getElementById('f-type'), fInstr = document.getElementById('f-instr');
+fType.addEventListener('change', render); fInstr.addEventListener('change', render);
+function render() {
+  [...seg.querySelectorAll('input')].forEach(i => { i.checked = i.value === day; });
+  const rows = DATA.filter(r => r.day === day && (!fType.value || r.type === fType.value) && (!fInstr.value || r.instr === fInstr.value));
+  const tb = document.getElementById('rows');
+  tb.innerHTML = rows.map(r => {
+    const avail = r.spots === 0 ? '<span class="wait">Waitlist</span>'
+      : '<span class="' + (r.spots <= 2 ? 'low' : '') + '">' + r.spots + (r.spots === 1 ? ' spot' : ' spots') + '</span>';
+    const btn = r.spots === 0
+      ? '<a class="btn btn-secondary" href="portal.html?go=book" style="text-decoration:none;">Join waitlist</a>'
+      : '<a class="btn btn-primary" href="portal.html?go=book" style="text-decoration:none;">Book</a>';
+    return '<tr><td class="t-time">' + r.time + '</td><td class="t-class">' + r.type +
+      '</td><td class="t-instr">' + r.instr + '</td><td class="t-avail">' + avail +
+      '</td><td class="t-book">' + btn + '</td></tr>';
+  }).join('');
+  document.getElementById('empty').hidden = rows.length > 0;
+  document.getElementById('count').textContent = rows.length + ' classes · ' + day;
+  tb.querySelectorAll('.btn-primary').forEach(b => b.addEventListener('click', () => {
+    b.textContent = 'Booked'; b.disabled = true; // prototype: the action keeps its name — Book produces Booked
+  }));
+}
+render();
+</script>
+</body>
+</html>

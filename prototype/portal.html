@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Member portal — L'Essence Pilates</title>
+<meta name="description" content="Member app prototype: sign in, balance, bookings." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; }
+body { margin: 0; text-wrap: pretty; background: var(--color-neutral-200); }
+.phone { max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--color-bg);
+  border-inline: 1px solid var(--color-divider); display: flex; flex-direction: column; }
+.screen { display: none; flex: 1; flex-direction: column; padding: calc(1.5 * var(--leading)) 20px var(--leading); }
+.screen.on { display: flex; }
+.brand { font-family: var(--font-heading); font-size: 17px; margin: 0 0 calc(1.5 * var(--leading)); }
+.kicker { display: block; font-size: 12px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 var(--half); }
+h1 { font-family: var(--font-heading); font-weight: 400; font-size: 32px; line-height: 1.15;
+  margin: 0; letter-spacing: -0.008em; }
+p { font-size: 15px; line-height: calc(0.85 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 78%, transparent); margin: var(--half) 0 0; }
+.rule { height: 1px; border: 0; margin: var(--leading) 0; background: var(--color-divider); }
+label { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-700); margin: 0 0 6px; }
+.input { width: 100%; box-sizing: border-box; min-height: 48px; }
+.btn { min-height: 48px; white-space: nowrap; }
+.btn-block { width: 100%; }
+.stack { display: flex; flex-direction: column; gap: var(--half); margin-top: var(--leading); }
+.balance { display: flex; align-items: baseline; gap: 10px; margin-top: var(--leading);
+  font-feature-settings: "tnum" 1; }
+.balance .num { font-family: var(--font-heading); font-size: 64px; line-height: 1; color: var(--color-text); }
+.balance .lbl { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.expiry { font-size: 13px; font-feature-settings: "tnum" 1;
+  color: var(--color-accent-700); margin-top: 4px; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: var(--half);
+  padding: var(--half) 0; border-bottom: 1px solid var(--color-divider); }
+.item:last-child { border-bottom: 0; }
+.item .t { font-feature-settings: "tnum" 1; font-size: 14px; white-space: nowrap;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.item .c { font-family: var(--font-heading); font-size: 18px; }
+.item .who { font-size: 13px; color: color-mix(in srgb, var(--color-text) 70%, transparent); margin: 2px 0 0; }
+.item .btn { min-height: 40px; }
+.tabbar { display: flex; border-top: 1px solid var(--color-divider); margin-top: auto; }
+.tabbar button { flex: 1; min-height: 52px; background: none; border: 0; cursor: pointer;
+  font-family: var(--font-body); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+.tabbar button[aria-current="true"] { color: var(--color-accent-700); }
+.tabbar button:hover { color: var(--color-accent-700); }
+.tabbar button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.note { border: 1px solid var(--color-divider); padding: var(--half); font-size: 13px;
+  line-height: 20px; color: color-mix(in srgb, var(--color-text) 70%, transparent); margin-top: var(--leading); }
+a { color: inherit; text-decoration-color: var(--color-accent); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- Sign in -->
+  <div class="screen on" id="s-signin" data-screen-label="Sign in">
+    <p class="brand">L'Essence Pilates</p>
+    <span class="kicker">Member sign in</span>
+    <h1>Welcome back.</h1>
+    <p>Sign in with your email and password to book, manage your membership and see your credits.</p>
+    <div class="stack">
+      <div><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="email" /></div>
+      <div><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password" /></div>
+      <button type="button" class="btn btn-primary btn-block" id="send">Sign in</button>
+    </div>
+    <p style="margin-top: var(--half);"><a href="#" id="forgot">Forgot your password?</a></p>
+    <hr class="rule" />
+    <span class="kicker">Not a member yet?</span>
+    <p style="margin-top: 6px;">Create an account in a minute — it comes with the intro offer.</p>
+    <div class="stack" style="margin-top: var(--half);">
+      <a class="btn btn-secondary btn-block" href="signup.html" style="display:flex; align-items:center; justify-content:center; text-decoration:none;">Create a new account</a>
+    </div>
+  </div>
+  <!-- Dashboard -->
+  <div class="screen" id="s-dash" data-screen-label="Dashboard">
+    <span class="kicker">Good morning, Ana</span>
+    <div class="balance"><span class="num">3</span><span class="lbl">credits</span></div>
+    <p class="expiry">2 expire Sun 26 Jul · membership renews Mon $56</p>
+    <hr class="rule" />
+    <div id="dash-classes">
+    <span class="kicker">Next class</span>
+    <div class="item">
+      <div><p class="c">Reformer · Thu 6:00</p><p class="who">Claire Duval · reformer 7</p></div>
+      <button type="button" class="btn btn-secondary">Details</button>
+    </div>
+    <span class="kicker" style="margin-top: var(--leading);">Upcoming</span>
+    <div class="item">
+      <div><p class="c">Strength · Sat 9:00</p><p class="who">Mia Okafor</p></div>
+      <button type="button" class="btn btn-secondary">Details</button>
+    </div>
+    </div>
+    <div class="stack"><button type="button" class="btn btn-primary btn-block" data-go="s-book">Book a class</button></div>
+    <div class="tabbar">
+      <button type="button" aria-current="true">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" data-go="s-account">Account</button>
+    </div>
+  </div>
+  <!-- Book -->
+  <div class="screen" id="s-book" data-screen-label="Book">
+    <span class="kicker">Thursday 16 July</span>
+    <h1>Book a class</h1>
+    <div class="stack" style="gap:0; margin-top: var(--half);">
+      <div class="item"><div><p class="c">Reformer · 12:15</p><p class="who">Mia Okafor · 7 spots</p></div><button type="button" class="btn btn-primary book1">Book</button></div>
+      <div class="item"><div><p class="c">Strength · 17:30</p><p class="who">Mia Okafor · 1 spot</p></div><button type="button" class="btn btn-primary book1">Book</button></div>
+      <div class="item"><div><p class="c">Reformer · 18:30</p><p class="who">Tom Reyes · waitlist</p></div><button type="button" class="btn btn-secondary">Waitlist</button></div>
+    </div>
+    <p class="expiry" style="margin-top: var(--half);">Booking spends 1 credit. Cancel up to 12 h before and it comes back.</p>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" aria-current="true">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" data-go="s-account">Account</button>
+    </div>
+  </div>
+  <!-- Bookings -->
+  <div class="screen" id="s-bookings" data-screen-label="My bookings">
+    <span class="kicker">My bookings</span>
+    <h1>Upcoming</h1>
+    <div class="stack" id="bk-upcoming" style="gap:0; margin-top: var(--half);">
+      <div class="item"><div><p class="c">Reformer · Thu 6:00</p><p class="who">Cancel by Wed 18:00 to keep the credit</p></div><button type="button" class="btn btn-secondary cancel1">Cancel</button></div>
+      <div class="item"><div><p class="c">Strength · Sat 9:00</p><p class="who">Cancel by Fri 21:00 to keep the credit</p></div><button type="button" class="btn btn-secondary cancel1">Cancel</button></div>
+    </div>
+    <div id="bk-past">
+    <span class="kicker" style="margin-top: var(--leading);">Past</span>
+    <div class="item"><div><p class="c">Reformer · Mon 6:00</p><p class="who">Attended</p></div><span class="t">−1 credit</span></div>
+    <div class="item"><div><p class="c">Foundation · Fri 9:30</p><p class="who">Attended</p></div><span class="t">−1 credit</span></div>
+    </div>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" aria-current="true">Bookings</button>
+      <button type="button" data-go="s-account">Account</button>
+    </div>
+  </div>
+
+  <!-- Account -->
+  <div class="screen" id="s-account" data-screen-label="Account">
+    <span class="kicker">Account</span>
+    <h1>Ana Marchetti</h1>
+    <div class="stack" style="gap:0; margin-top: var(--half);">
+      <div class="item"><div><p class="c">Credits ledger</p><p class="who">Every grant, spend, refund and expiry</p></div><button type="button" class="btn btn-secondary" data-go="s-ledger">Open</button></div>
+      <div class="item"><div><p class="c">Membership</p><p class="who">Two-a-week · renews Mon · freeze or cancel</p></div><button type="button" class="btn btn-secondary" data-go="s-membership">Open</button></div>
+      <div class="item"><div><p class="c">Payment method</p><p class="who">Visa ···· 4242 · update via Stripe</p></div><button type="button" class="btn btn-secondary" data-go="s-payment">Open</button></div>
+      <div class="item"><div><p class="c">Profile &amp; health notes</p><p class="who">Consent v2, given 14 Jun 2026 · shown only to instructors</p></div><button type="button" class="btn btn-secondary" data-go="s-profile">Open</button></div>
+    </div>
+    <div class="stack"><button type="button" class="btn btn-ghost btn-block" id="signout">Sign out</button></div>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" aria-current="true">Account</button>
+    </div>
+  </div>
+  <!-- Credits ledger -->
+  <div class="screen" id="s-ledger" data-screen-label="Credits ledger">
+    <span class="kicker"><a href="#" data-go="s-account" style="text-decoration:none;">← Account</a></span>
+    <h1>Credits ledger</h1>
+    <p id="ledger-intro">Why it says 3, in full. Newest first.</p>
+    <div class="stack" id="ledger-list" style="gap:0; margin-top: var(--half);">
+      <div class="item"><div><p class="c">−1 · class booked</p><p class="who">Mon 13 Jul · Reformer, Thu 6:00</p></div><span class="t">bal 3</span></div>
+      <div class="item"><div><p class="c">+2 · weekly grant</p><p class="who">Mon 13 Jul · Two-a-week membership</p></div><span class="t">bal 4</span></div>
+      <div class="item"><div><p class="c">−1 · class attended</p><p class="who">Fri 10 Jul · Foundation, 9:30</p></div><span class="t">bal 2</span></div>
+      <div class="item"><div><p class="c">+2 · weekly grant</p><p class="who">Mon 6 Jul · Two-a-week membership</p></div><span class="t">bal 3</span></div>
+      <div class="item"><div><p class="c">−1 · credit expired</p><p class="who">Sun 5 Jul · 14-day rollover lapsed</p></div><span class="t">bal 1</span></div>
+    </div>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" aria-current="true">Account</button>
+    </div>
+  </div>
+  <!-- Membership -->
+  <div class="screen" id="s-membership" data-screen-label="Membership">
+    <span class="kicker"><a href="#" data-go="s-account" style="text-decoration:none;">← Account</a></span>
+    <h1>Two-a-week</h1>
+    <p>$56 billed weekly · next charge Mon 20 Jul · member since 4 May 2026.</p>
+    <div class="note">Freezing is free, twice a year, up to 6 weeks total. Frozen weeks aren't billed. Cancelling takes effect at the end of the paid week — no notice period, no exit fee.</div>
+    <div class="stack">
+      <button type="button" class="btn btn-secondary btn-block" id="freeze">Freeze from next week</button>
+      <button type="button" class="btn btn-ghost btn-block" id="cxl">Cancel membership</button>
+    </div>
+    <p class="expiry" id="mem-status"></p>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" aria-current="true">Account</button>
+    </div>
+  </div>
+  <!-- Payment method -->
+  <div class="screen" id="s-payment" data-screen-label="Payment method">
+    <span class="kicker"><a href="#" data-go="s-account" style="text-decoration:none;">← Account</a></span>
+    <h1>Payment method</h1>
+    <div class="item"><div><p class="c">Visa ···· 4242</p><p class="who">Expires 08/27 · next charge Mon 20 Jul · $56</p></div><button type="button" class="btn btn-secondary" id="upd-card">Update</button></div>
+    <p class="expiry" id="card-status"></p>
+    <div class="note">Card details are held by Stripe, never by the studio. If a charge fails you keep booking as normal — we retry once after 3 days and email you a one-tap update link that works without signing in.</div>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" aria-current="true">Account</button>
+    </div>
+  </div>
+  <!-- Profile & health notes -->
+  <div class="screen" id="s-profile" data-screen-label="Profile">
+    <span class="kicker"><a href="#" data-go="s-account" style="text-decoration:none;">← Account</a></span>
+    <h1>Profile</h1>
+    <p>Ana Marchetti · ana.m@gmail.com · 0412 771 043</p>
+    <hr class="rule" />
+    <span class="kicker">Health &amp; injury notes</span>
+    <div class="item"><div><p class="c">Left shoulder — no overhead load</p><p class="who">Added 14 Jun 2026, by you</p></div></div>
+    <div class="note"><strong>Your consent, on record.</strong> You agreed on 14 Jun 2026 (consent v2) that this note is shown to your instructors before class — and to no one else, for no other purpose. This is sensitive health information; withdrawing consent deletes the note everywhere within 24 hours and your instructors simply stop seeing it.</div>
+    <div class="stack">
+      <button type="button" class="btn btn-secondary btn-block" disabled>Edit notes — re-asks consent</button>
+      <button type="button" class="btn btn-ghost btn-block" id="revoke">Withdraw consent &amp; delete notes</button>
+    </div>
+    <p class="expiry" id="consent-status"></p>
+    <div class="tabbar">
+      <button type="button" data-go="s-dash">Home</button>
+      <button type="button" data-go="s-book">Book</button>
+      <button type="button" data-go="s-bookings">Bookings</button>
+      <button type="button" aria-current="true">Account</button>
+    </div>
+  </div>
+</div>
+<script>
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+}
+document.getElementById('send').addEventListener('click', signIn);
+function signIn() {
+  const em = document.getElementById('em').value.trim();
+  if (em && /.+@.+\..+/.test(em)) {
+    const first = em.split('@')[0].split(/[._-]/)[0];
+    const name = first.charAt(0).toUpperCase() + first.slice(1);
+    if (!sessionStorage.getItem('lp_user')) sessionStorage.setItem('lp_user', JSON.stringify({ name: name, email: em }));
+    sessionStorage.setItem('lp_signedin', '1');
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.get('next') === 'checkout') { window.location.href = 'checkout.html?plan=' + encodeURIComponent(params.get('plan') || 'two'); return; }
+  personalize();
+  go(params.get('go') === 'book' ? 's-book' : 's-dash');
+}
+document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+document.getElementById('forgot').addEventListener('click', e => { e.preventDefault(); alert('Prototype: a reset link would be emailed to you.'); });
+const PLANS = { one: { name: 'One a week', price: 32, grant: 1 }, two: { name: 'Two-a-week', price: 56, grant: 2 }, unlimited: { name: 'Unlimited', price: 89, grant: 2 } };
+function personalize() {
+  const u = JSON.parse(sessionStorage.getItem('lp_user') || 'null');
+  const plan = PLANS[sessionStorage.getItem('lp_plan')] || PLANS.two;
+  if (u) {
+    const first = u.name.split(' ')[0];
+    document.querySelector('#s-dash .kicker').textContent = 'Good morning, ' + first;
+    document.querySelector('#s-account h1').textContent = u.name;
+    document.querySelector('#s-profile p').textContent = u.name + ' · ' + u.email;
+  }
+  document.querySelector('#s-dash .expiry').textContent = '2 expire Sun 26 Jul · membership renews Mon $' + plan.price;
+  document.querySelector('#s-membership h1').textContent = plan.name;
+  document.querySelector('#s-membership > p').textContent = '$' + plan.price + ' billed weekly · next charge Mon 20 Jul · member since today.';
+  if (sessionStorage.getItem('lp_fresh') === '1') freshen(plan);
+}
+function freshen(plan) { // brand-new account: no history yet
+  document.querySelector('#s-dash .balance .num').textContent = plan.grant;
+  document.querySelector('#s-dash .expiry').textContent = plan.grant + ' credits granted today · renews Mon $' + plan.price;
+  document.getElementById('dash-classes').innerHTML = '<span class="kicker">Next class</span><p id="dash-empty">Nothing booked yet — your credits are ready.</p>';
+  document.getElementById('bk-upcoming').innerHTML = '<p id="bk-empty">No bookings yet. Your first class is one tap away.</p>';
+  document.getElementById('bk-past').style.display = 'none';
+  document.getElementById('ledger-intro').textContent = 'Every grant, spend, refund and expiry. Newest first.';
+  document.getElementById('ledger-list').innerHTML = '<div class="item"><div><p class="c">+' + plan.grant + ' · weekly grant</p><p class="who">Today · ' + plan.name + ' membership</p></div><span class="t">bal ' + plan.grant + '</span></div>';
+}
+(function () {
+  const params = new URLSearchParams(location.search);
+  const signed = sessionStorage.getItem('lp_signedin') === '1';
+  if (params.get('welcome') === '1' || params.get('new') === '1') {
+    sessionStorage.setItem('lp_fresh', '1');
+    personalize();
+    const u = JSON.parse(sessionStorage.getItem('lp_user') || 'null');
+    if (params.get('welcome') === '1' && u) document.querySelector('#s-dash .kicker').textContent = 'Welcome, ' + u.name.split(' ')[0] + ' — membership active';
+    go('s-dash');
+  } else if (signed) {
+    personalize();
+    go(params.get('go') === 'book' ? 's-book' : 's-dash');
+  }
+})();
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); go(b.dataset.go); }));
+document.getElementById('freeze').addEventListener('click', function () {
+  this.disabled = true; this.textContent = 'Frozen from Mon 20 Jul';
+  document.getElementById('mem-status').textContent = 'Frozen from Mon 20 Jul. No billing while frozen; unfreeze any time from here.';
+});
+document.getElementById('upd-card').addEventListener('click', function () {
+  this.disabled = true; this.textContent = 'Opening Stripe…';
+  document.getElementById('card-status').textContent = 'Prototype: Stripe Elements opens here — card update is one tap from an email link too.';
+});
+document.getElementById('revoke').addEventListener('click', function () {
+  this.disabled = true; this.textContent = 'Consent withdrawn';
+  document.getElementById('consent-status').textContent = 'Notes deleted. Your instructors no longer see them — tell them in person about anything that matters for your safety.';
+});
+document.getElementById('cxl').addEventListener('click', function () {
+  this.disabled = true; this.textContent = 'Cancelled';
+  document.getElementById('mem-status').textContent = 'Cancelled. You\u2019re paid to Sun 19 Jul and can book until then. Your credits and history stay if you come back.';
+});
+document.querySelectorAll('.book1').forEach(b => b.addEventListener('click', () => {
+  b.textContent = 'Booked'; b.disabled = true;
+  const row = b.closest('.item');
+  const cls = row.querySelector('.c').textContent;
+  const who = row.querySelector('.who').textContent.split(' · ')[0];
+  const numEl = document.querySelector('#s-dash .balance .num');
+  const bal = Math.max(0, (parseInt(numEl.textContent, 10) || 0) - 1);
+  numEl.textContent = bal;
+  const empty = document.getElementById('bk-empty'); if (empty) empty.remove();
+  const dashEmpty = document.getElementById('dash-empty');
+  if (dashEmpty) dashEmpty.outerHTML = '<div class="item"><div><p class="c">' + cls + '</p><p class="who">' + who + '</p></div><button type="button" class="btn btn-secondary">Details</button></div>';
+  document.getElementById('bk-upcoming').insertAdjacentHTML('beforeend',
+    '<div class="item"><div><p class="c">' + cls + '</p><p class="who">Cancel up to 12 h before to keep the credit</p></div><button type="button" class="btn btn-secondary cancel1">Cancel</button></div>');
+  document.getElementById('ledger-list').insertAdjacentHTML('afterbegin',
+    '<div class="item"><div><p class="c">−1 · class booked</p><p class="who">Today · ' + cls + '</p></div><span class="t">bal ' + bal + '</span></div>');
+  wireCancels();
+}));
+function wireCancels() {
+  document.querySelectorAll('.cancel1').forEach(b => { if (b.dataset.wired) return; b.dataset.wired = '1';
+    b.addEventListener('click', () => { b.textContent = 'Credit returned'; b.disabled = true;
+      const numEl = document.querySelector('#s-dash .balance .num');
+      numEl.textContent = (parseInt(numEl.textContent, 10) || 0) + 1;
+    });
+  });
+}
+wireCancels();
+document.getElementById('signout').addEventListener('click', () => {
+  sessionStorage.removeItem('lp_user'); sessionStorage.removeItem('lp_plan'); sessionStorage.removeItem('lp_signedin'); sessionStorage.removeItem('lp_fresh');
+  window.location.href = 'portal.html';
+});
+document.querySelectorAll('.cancel1').forEach(() => {}); // wired above
+</script>
+</body>
+</html>

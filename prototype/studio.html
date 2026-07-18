@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The studio — L'Essence Pilates</title>
+<meta name="description" content="One room, twelve reformers, High Street Northcote. The space, the equipment, and why it's small." />
+<meta property="og:title" content="The studio — L'Essence Pilates" />
+<meta property="og:description" content="Twelve maple-framed reformers with towers, set far enough apart that nobody shares your air." />
+<script src="./ds-base.js"></script>
+<style>
+:root { --leading: 28px; --half: 14px; --edge: clamp(20px, 5vw, 72px); }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--edge); }
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.nav a.btn { color: var(--color-accent); }
+@media (max-width: 480px) { .nav a:not(.btn) { display: none; } }
+.kicker { display: block; font-size: 13px; line-height: var(--half); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-accent-700); font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half)); }
+.page-head { padding: calc(2.5 * var(--leading)) 0 calc(1.5 * var(--leading)); }
+.page-head h1 { font-family: var(--font-heading); font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 64px); line-height: 1.08; letter-spacing: -0.01em;
+  margin: 0 0 0 -0.042em; text-box: trim-both cap alphabetic; }
+.page-head .sub { font-size: 17px; line-height: var(--leading); max-width: 58ch;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; }
+.rule { height: 1px; border: 0; margin: 0; background: var(--color-divider); }
+.hero-plate { margin: 0 0 calc(2 * var(--leading)); }
+.hero-plate image-slot { width: 100%; aspect-ratio: 21 / 9; }
+.split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--leading) clamp(24px, 5vw, 96px); align-items: center;
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); }
+.split.rev { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.split h2 { font-family: var(--font-heading); font-weight: 400; font-size: 34px;
+  line-height: calc(1.5 * var(--leading)); letter-spacing: -0.008em; margin: 0;
+  text-box: trim-both cap alphabetic; }
+.split p { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; max-width: 48ch;
+  text-align: justify; hyphens: auto; }
+.split figure { margin: 0; width: 100%; }
+.split figure image-slot { width: 100%; aspect-ratio: 4 / 3; }
+.kit { padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); }
+.kit .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--leading); margin-top: var(--leading); }
+.kit h3 { font-family: var(--font-heading); font-weight: 400; font-size: 21px; margin: 0; }
+.kit p { font-size: 14px; line-height: calc(0.75 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); margin: 6px 0 0; }
+@media (max-width: 860px) { .split, .split.rev { grid-template-columns: 1fr; } .kit .grid { grid-template-columns: repeat(2, 1fr); } }
+.cta { padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); display: flex;
+  flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--half) var(--leading); }
+.cta p { font-family: var(--font-heading); font-size: 24px; margin: 0; font-feature-settings: "tnum" 1; }
+.cta .btn { white-space: nowrap; }
+footer { padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading)); font-size: 13px;
+  line-height: var(--leading); color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+footer a { color: inherit; text-decoration-color: var(--color-accent); }
+footer a:hover { color: var(--color-accent-700); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html" style="text-decoration:none">L'Essence Pilates</a>
+  <a href="index.html#classes">Classes</a>
+  <a href="timetable.html">Timetable</a>
+  <a href="pricing.html">Pricing</a>
+  <a href="membership.html">Membership</a>
+  <a href="studio.html" aria-current="page">Studio</a>
+  <a href="faq.html">FAQ</a>
+  <a href="contact.html">Contact</a>
+  <a href="presale.html">Presale</a>
+  <a class="btn btn-secondary" href="portal.html">Sign in</a>
+  <a class="btn btn-primary" href="index.html#intro">Book</a>
+</nav>
+<div class="wrap">
+  <header class="page-head">
+    <span class="kicker">The studio</span>
+    <h1>One room, done properly.</h1>
+    <p class="sub">214 High Street, Northcote — a former print works with four-metre ceilings, north light, and exactly twelve reformers. Here is the space, the equipment, and why we kept it small.</p>
+  </header>
+  <figure class="hero-plate plate">
+    <image-slot id="studio-hero" shape="rect" role="img" aria-label="The studio floor" placeholder="Wide photograph — the full row of reformers under the north windows"></image-slot>
+  </figure>
+  <hr class="rule" />
+  <section class="split">
+    <div>
+      <h2>The space</h2>
+      <p>One teaching room, 140 square metres, twelve stations with 1.8 metres between carriages — enough that a full class never feels like one. Concrete floor, cork underfoot at each station, and no mirrors on the working walls: you learn to feel a position before you check it. Two bathrooms, lockers, filtered water. No retail wall.</p>
+    </div>
+    <figure class="plate"><image-slot id="studio-space" shape="rect" role="img" aria-label="The room" placeholder="Photograph — the room, empty, morning light"></image-slot></figure>
+  </section>
+  <section class="split rev">
+    <figure class="plate"><image-slot id="studio-machine" shape="rect" role="img" aria-label="A reformer in detail" placeholder="Photograph — carriage, springs and footbar, close"></image-slot></figure>
+    <div>
+      <h2>The machines</h2>
+      <p>Twelve maple-framed reformers with full towers, bought new for the opening — the same apparatus used in comprehensive teacher training, not the lightweight studio version. Five springs per carriage, colour-coded by resistance; the instructor calls the setting and the class moves together. Serviced quarterly, straps replaced yearly, whether they need it or not.</p>
+    </div>
+  </section>
+  <section class="split">
+    <div>
+      <h2>Why twelve</h2>
+      <p>Reformer classes are taught, not hosted. At twelve, an instructor can see every carriage from anywhere in the room and correct yours by name before a habit sets in. At twenty, they can't — whatever the timetable says. Twelve is the largest class we can teach honestly, so twelve is the room.</p>
+    </div>
+    <figure class="plate"><image-slot id="studio-teaching" shape="rect" role="img" aria-label="Teaching in progress" placeholder="Photograph — an instructor adjusting a client mid-exercise"></image-slot></figure>
+  </section>
+  <hr class="rule" />
+  <section class="kit" aria-label="What's provided">
+    <span class="kicker">On the shelf</span>
+    <div class="grid">
+      <div><h3>Grip socks</h3><p>Required; $4 at the desk or bring your own.</p></div>
+      <div><h3>Boxes &amp; jumpboards</h3><p>One per station, used in Reformer and Strength.</p></div>
+      <div><h3>Props</h3><p>Rings, light weights and balls, cleaned between classes.</p></div>
+      <div><h3>Towels</h3><p>Provided. You will rarely need one — see “The hour”.</p></div>
+    </div>
+  </section>
+  <hr class="rule" />
+  <section class="cta">
+    <p>See it with a class on the machines.</p>
+    <a class="btn btn-primary" href="index.html#intro">Book your intro — $45</a>
+  </section>
+  <footer>© 2026 L'Essence Pilates · 214 High Street, Northcote · <a href="instructors.html">Instructors</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a> · <a href="legal.html">Terms &amp; privacy</a></footer>
+</div>
+<script src="image-slot.js"></script>
+</body>
+</html>
