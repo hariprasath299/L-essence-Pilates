@@ -7,7 +7,7 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 | Phase | Title | Status |
 |---|---|---|
 | 1 | Scaffold + design tokens | **complete** (2026-07-18) |
-| 2 | Data layer (schema, migrations, seed) | **in progress** — code complete; migration + live seed blocked on Neon creds |
+| 2 | Data layer (schema, migrations, seed) | **complete** (2026-07-18) |
 | 3 | Auth (sessions, roles, reset) | not started |
 | 4 | Presale vertical slice → **deploys to production** | not started |
 | 5 | Billing + credits engine | not started |
@@ -15,8 +15,8 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 | 7 | Frontend completion (port prototype) | not started |
 | 8 | Hardening + launch runbook | not started |
 
-**Current phase:** 2
-**Next step:** Harry creates the Neon project (`ap-southeast-2`) and puts `DATABASE_URL` (pooled) + `DIRECT_URL` (direct) in `.env.local` — never pasted into chat. Then, in order: `pnpm prisma migrate dev --name init` (commit the generated migration) → `pnpm seed` → `pnpm test` (the gated seed-idempotency integration test now runs) → verify 34 sessions in the week of 5 Oct with correct local times (`pnpm prisma studio`, or the programmatic check) → finish the Phase 2 checkpoint ritual.
+**Current phase:** 3
+**Next step:** Execute `phases/PHASE-3-auth.md` from the top. (Optional hygiene, Harry: change `sslmode=require` → `sslmode=verify-full` in both `.env.local` URLs — same behavior today, silences pg's forward-compat warning. Resend domain verification should start now; Phase 3's reset emails want it, console fallback is fine for dev.)
 
 ## Decision log
 
@@ -38,7 +38,7 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 
 - Stripe account creation + AU verification (client, started ______)
 - Resend domain verification for lessence.com.au (Harry)
-- Neon project + Vercel project created, env vars set (Harry, before Phases 2 and 4 respectively)
+- ~~Neon project created~~ — done 2026-07-18: `ap-southeast-2`, pooled + direct URLs in `.env.local`, `init` migration applied. (Two earlier credential mixups pointed at Supabase SG/SYD — always verify hostnames before stateful DB commands.) Vercel project remains (Harry, before Phase 4).
 - ~~`phases/PHASE-2-data-layer.md` missing~~ — restored by Harry 2026-07-18 (16:27); heading and content verified as the Phase 2 spec.
 
 ## Deviation log
@@ -55,5 +55,6 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 
 *(appended by /checkpoint: date · phase · commit summary · what remains)*
 
+- 2026-07-18 · Phase 2 (complete) · "phase 2: schema + seed" — `init` migration applied to Neon Sydney; live seed idempotent (3 class types, 3 instructors, 4 plans, 408 sessions / 12 weeks); integration tests against Neon green (idempotency + opening week: 34 sessions, Mon 5 Oct 06:00 = 2026-10-04T19:00:00Z, per-day 6/6/6/6/6/2/2); 20/20 tests, build + lint green. `pnpm prisma studio` available for eyeballing. Remains: Phase 3 (auth) onward; note applied init migration also sits on a scrap Supabase SG project Harry may delete.
 - 2026-07-18 · Phase 2 (mid-phase) · "phase 2: schema + seed (code complete; migration pending Neon)" — full Prisma 7 schema (validated + client generated), `prisma.config.ts`, `src/server/lib/db.ts` singleton with pg adapter, timetable generator (34/wk, Melbourne-local → UTC), idempotent `prisma/seed.ts` wired to `pnpm seed`, 8 timetable tests incl. both DST-side 06:00 instants, DB-gated seed test. Tests 18 pass + 1 skip, build + lint green. Remains: Neon creds in `.env.local` → `migrate dev --name init` (commit migration) → live seed → gated test runs → studio check → checkpoint.
 - 2026-07-18 · Phase 1 · "phase 1: scaffold + design tokens" — Next.js 16 scaffold (App Router, TS strict, pnpm, no Tailwind), full repo layout, Classical tokens + components in `src/styles/globals.css` (OKLCH ramps from §2 anchors), Cormorant Garamond + Lora via `next/font`, `src/server/lib/time.ts` Luxon helpers, `.env.example` (all 11 registry vars), Vitest with 10 tests incl. the 4 Oct 2026 DST boundary, token-proof home page (verified in-browser: fonts, stroke-not-fill, 2px gold focus ring on Tab), `vercel.json` syd1. Tests, build, lint green. Remains: Phases 2–8; Phase 2 blocked on restoring its spec file + Neon env vars.
