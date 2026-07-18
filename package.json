@@ -10,12 +10,14 @@
     "test": "vitest run",
     "postinstall": "prisma generate",
     "seed": "tsx prisma/seed.ts",
-    "stripe:setup": "node -e \"console.error('pnpm stripe:setup is a stub until Phase 4 (presale).'); process.exit(1)\""
+    "stripe:setup": "tsx scripts/stripe-setup.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "@stripe/react-stripe-js": "^6.8.0",
+    "@stripe/stripe-js": "^9.10.0",
     "luxon": "^3.7.2",
     "next": "16.2.10",
     "react": "19.2.4",

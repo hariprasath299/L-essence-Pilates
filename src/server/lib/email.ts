@@ -21,6 +21,64 @@ export async function sendEmail({ to, subject, text }: EmailMessage): Promise<vo
   }
 }
 
+// Phase 4: presale lifecycle. Plain text, on-voice (plain, honest, lightly
+// wry, no exclamation marks). Prices restated here are from MASTER-PROMPT.
+
+export function presaleConfirmationEmail(
+  name: string,
+  sequence: number,
+  legalUrl: string,
+): Omit<EmailMessage, 'to'> {
+  return {
+    subject: `Founding member #${sequence} of 100`,
+    text: [
+      `Hi ${name},`,
+      '',
+      `Founding member #${sequence} of 100 — that's you. Here's what you've agreed to, in plain terms:`,
+      '',
+      'Nothing today. Your card is saved, not charged.',
+      'From Monday 5 October: $42 a week for Two-a-week, locked for 12 months.',
+      "If we don't open by 1 November, every founding payment is refunded in full, automatically, without being asked.",
+      '',
+      `The full terms live at ${legalUrl}.`,
+      '',
+      'See you on opening day.',
+      '',
+      "L'Essence Pilates",
+    ].join('\n'),
+  };
+}
+
+export function presaleMissedOutEmail(name: string): Omit<EmailMessage, 'to'> {
+  return {
+    subject: 'The hundredth membership sold first',
+    text: [
+      `Hi ${name},`,
+      '',
+      "We're sorry — by the time your card save went through, all 100 founding memberships were taken. Your card has not been charged and will not be.",
+      '',
+      "Standard memberships open with the studio on Monday 5 October, and we'd still be glad to see you.",
+      '',
+      "L'Essence Pilates",
+    ].join('\n'),
+  };
+}
+
+export function presaleRefundEmail(name: string): Omit<EmailMessage, 'to'> {
+  return {
+    subject: "We didn't open on time — your refund is on its way",
+    text: [
+      `Hi ${name},`,
+      '',
+      "We promised a full automatic refund if the studio wasn't open by 1 November. We weren't, so we've kept the promise: your founding membership is cancelled and anything already charged is on its way back to your card. No action needed.",
+      '',
+      "We're sorry it ended this way.",
+      '',
+      "L'Essence Pilates",
+    ].join('\n'),
+  };
+}
+
 // First template (Phase 3): password reset. Plain text, one link, on-voice.
 export function passwordResetEmail(name: string, link: string): Omit<EmailMessage, 'to'> {
   return {
