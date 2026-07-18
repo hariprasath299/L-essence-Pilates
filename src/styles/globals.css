@@ -1,0 +1,275 @@
+/* L'Essence Pilates — the "Classical" design system (MASTER-PROMPT.md §2, binding).
+   Editorial, book-like: color applied as stroke not fill, hairline 1px rules
+   carrying the structure, Cormorant Garamond display over Lora body, a 28px
+   leading unit with a 14px half-step. The prototype's exported pages consume
+   these custom properties; its base stylesheet was not exported, so the ramps
+   are generated in OKLCH from the §2 anchor values (see PROJECT-STATE.md) and
+   validate against the contrast figures documented in the prototype's CSS
+   comments (accent 3.0:1 as a large-text value, accent-700 ≈6:1 for small text). */
+
+:root {
+  /* — tonal ramps, 100–900, generated in OKLCH —
+     neutral: ground #f3f2f2 → ink #201f1d · accent: gold, anchored at
+     500 = #b68235 and the deep step 700 = #7a5623 */
+  --color-neutral-100: #f3f2f2;
+  --color-neutral-200: #d6d4d4;
+  --color-neutral-300: #b9b7b7;
+  --color-neutral-400: #9d9b9a;
+  --color-neutral-500: #82807f;
+  --color-neutral-600: #676664;
+  --color-neutral-700: #4e4d4b;
+  --color-neutral-800: #363533;
+  --color-neutral-900: #201f1d;
+
+  --color-accent-100: #f6e9d5;
+  --color-accent-200: #e5d0b0;
+  --color-accent-300: #d4b68b;
+  --color-accent-400: #c49c65;
+  --color-accent-500: #b68235;
+  --color-accent-600: #976c2c;
+  --color-accent-700: #7a5623;
+  --color-accent-800: #5d421b;
+  --color-accent-900: #422e12;
+
+  /* — roles — */
+  --color-bg: var(--color-neutral-100);
+  --color-text: var(--color-neutral-900);
+  --color-accent: var(--color-accent-500);
+  --color-divider: #e3e1de; /* the hairline — its own token, warmer than neutral-200 */
+
+  /* — type — */
+  --font-heading: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
+  --font-body: var(--font-lora), Lora, Georgia, serif;
+
+  /* — rhythm: 28px leading unit / 14px half-step; spacing scale in 7px quarter-steps — */
+  --leading: 28px;
+  --half: 14px;
+  --space-1: 7px;
+  --space-2: 14px;
+  --space-3: 21px;
+  --space-4: 28px;
+  --space-6: 42px;
+  --space-8: 56px;
+
+  --edge: clamp(20px, 5vw, 72px);
+  --measure: 58ch;
+  --radius-md: 4px;
+}
+
+/* — base — */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: var(--leading);
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 400; /* the normal cut — this system retires bold from display sizes */
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+}
+
+a:hover {
+  color: var(--color-accent-700);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* — focus: 2px gold outline, offset 2px; no browser-default blue anywhere — */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* — layout primitives — */
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+
+/* hairline seams: 1px rules in the divider token, solid and full-width */
+.rule {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--color-divider);
+}
+
+/* — kicker: small-caps voice above every section/page title; accent-colored
+   small text takes the deep step (accent-700) for contrast — */
+.kicker {
+  display: block;
+  font-size: 13px;
+  line-height: var(--half);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-700);
+  font-feature-settings: 'tnum' 1;
+  margin: 0 0 calc(var(--leading) - var(--half));
+}
+
+/* tabular numerals wherever figures stand as figures (prices, times, counts) —
+   never in running prose */
+.tnum {
+  font-feature-settings: 'tnum' 1;
+}
+
+/* justified body copy, as the prototype sets it (real hyphenation) */
+.justified {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+/* — buttons: color as stroke, not fill — 1px borders, transparent fills,
+   hover/pressed tints from the accent ramp — */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 44px; /* 48px floor in app views — see .app-view below */
+  padding: 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.btn-primary {
+  border-color: var(--color-accent);
+}
+
+.btn-secondary {
+  border-color: var(--color-neutral-300);
+}
+
+.btn-ghost {
+  border-color: transparent;
+}
+
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-ghost:hover {
+  background: var(--color-accent-100);
+  color: var(--color-text);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active {
+  background: var(--color-accent-200);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* app views (portal, staff): 48px control floor */
+.app-view .btn,
+.app-view .input {
+  min-height: 48px;
+}
+
+/* — inputs: stroked, unfilled, on the rhythm — */
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--half);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: var(--leading);
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+/* — card: bordered and unfilled, no solid accent blocks, no heavy shadows — */
+
+.card {
+  background: transparent;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  padding: var(--leading);
+}
+
+/* — plate: images matted in a thin surface-colored frame, like tipped-in
+   book plates — */
+
+.plate {
+  margin: 0;
+  background: var(--color-bg);
+  border: 1px solid var(--color-divider);
+  padding: var(--space-1);
+}
+
+.plate img {
+  width: 100%;
+}

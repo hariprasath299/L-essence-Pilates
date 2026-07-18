@@ -1,0 +1,39 @@
+{
+  "name": "lessence",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "seed": "node -e \"console.error('pnpm seed is a stub until Phase 2 (data layer).'); process.exit(1)\"",
+    "stripe:setup": "node -e \"console.error('pnpm stripe:setup is a stub until Phase 4 (presale).'); process.exit(1)\""
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2",
+    "@prisma/client": "^7.8.0",
+    "luxon": "^3.7.2",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "resend": "^6.17.2",
+    "stripe": "^22.3.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.2",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^4.1.10",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.10",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.5",
+    "prisma": "^7.8.0",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  }
+}
