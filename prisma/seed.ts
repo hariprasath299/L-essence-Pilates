@@ -1,7 +1,8 @@
 import './load-env';
 import { pathToFileURL } from 'node:url';
 import { db } from '../src/server/lib/db';
-import { PlanCode } from '../src/generated/prisma/enums';
+import { PlanCode, Role } from '../src/generated/prisma/enums';
+import { hash } from '../src/server/lib/password';
 import { generateSessions } from '../src/server/services/timetable';
 
 // Deterministic, idempotent seed (upserts + skipDuplicates): class types,
@@ -42,6 +43,51 @@ const PLANS: {
 export const SEED_FROM_DAY = '2026-10-05';
 export const SEED_DAYS = 12 * 7;
 
+// Dev sign-ins (Phase 3): one user per role for local testing, instructors
+// linked to their Instructor rows. Never created in production — real
+// accounts arrive there through signup and get roles promoted by hand
+// (deviation log). Passwords hash through the same argon2id path as signup.
+export const DEV_PASSWORD = 'dev-password';
+export const DEV_USERS: { name: string; email: string; role: Role; instructorName?: string }[] = [
+  { name: 'Dev Owner', email: 'owner@lessence.test', role: Role.owner },
+  { name: 'Dev Staff', email: 'staff@lessence.test', role: Role.staff },
+  {
+    name: 'Claire Duval',
+    email: 'claire@lessence.test',
+    role: Role.instructor,
+    instructorName: 'Claire Duval',
+  },
+  {
+    name: 'Mia Okafor',
+    email: 'mia@lessence.test',
+    role: Role.instructor,
+    instructorName: 'Mia Okafor',
+  },
+  {
+    name: 'Tom Reyes',
+    email: 'tom@lessence.test',
+    role: Role.instructor,
+    instructorName: 'Tom Reyes',
+  },
+  { name: 'Dev Member', email: 'member@lessence.test', role: Role.member },
+];
+
+async function seedDevUsers() {
+  for (const { name, email, role, instructorName } of DEV_USERS) {
+    // create-if-missing rather than upsert: an existing user keeps their
+    // password hash (and any password they changed it to)
+    let user = await db.user.findUnique({ where: { email } });
+    if (!user) {
+      user = await db.user.create({
+        data: { name, email, role, passwordHash: await hash(DEV_PASSWORD) },
+      });
+    }
+    if (instructorName) {
+      await db.instructor.update({ where: { name: instructorName }, data: { userId: user.id } });
+    }
+  }
+}
+
 export async function seed() {
   for (const name of CLASS_TYPES) {
     await db.classType.upsert({ where: { name }, update: {}, create: { name } });
@@ -77,6 +123,10 @@ export async function seed() {
     skipDuplicates: true, // @@unique([instructorId, startsAt]) makes reruns no-ops
   });
 
+  if (process.env.NODE_ENV !== 'production') {
+    await seedDevUsers();
+  }
+
   return {
     classTypes: await db.classType.count(),
     instructors: await db.instructor.count(),
@@ -91,6 +141,12 @@ async function main() {
     `Seeded: ${counts.classTypes} class types, ${counts.instructors} instructors, ` +
       `${counts.plans} plans, ${counts.sessions} sessions.`,
   );
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(
+      `Dev sign-ins (password "${DEV_PASSWORD}" for all): ` +
+        DEV_USERS.map((u) => u.email).join(', '),
+    );
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
