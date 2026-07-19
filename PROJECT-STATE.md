@@ -16,7 +16,7 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 | 8 | Hardening + launch runbook | not started |
 
 **Current phase:** 5 (billing + credits engine) — not started
-**Next step:** Open `phases/PHASE-5-billing-credits.md` and begin. **Gate first:** open question 1 (weekly billing anchor — signup-day default vs Monday) should be confirmed with the client before the billing engine is built; if unconfirmed at session start, apply the documented default (renew on signup day) and log it. Production is live at https://lessence-pilates.vercel.app (Vercel project `hariprasath3/lessence-pilates`, syd1, same Neon DB as dev; Stripe **test-mode** webhook endpoint `we_1TuxpP0QcgvRvmIz69kVp0Ah` → `/api/webhooks/stripe`, only `setup_intent.succeeded` enabled — extend `enabled_events` via `scripts/stripe-webhook-endpoint.ts` when Phase 5 starts consuming invoice events, which rotates the signing secret into Vercel). Still pending for real launch (not Phase 5 blockers): Resend domain verification, custom domain + `NEXT_PUBLIC_APP_URL` update, live Stripe keys. (Optional hygiene, Harry: change `sslmode=require` → `sslmode=verify-full` in both `.env.local` URLs — same behavior today, silences pg's forward-compat warning.)
+**Next step:** Open `phases/PHASE-5-billing-credits.md` and begin. Billing anchor is resolved (renew on signup day — decision log 2026-07-19); no gate remains. Production is live at https://lessence-pilates.vercel.app (Vercel project `hariprasath3/lessence-pilates`, syd1, same Neon DB as dev; Stripe **test-mode** webhook endpoint `we_1TuxpP0QcgvRvmIz69kVp0Ah` → `/api/webhooks/stripe`, only `setup_intent.succeeded` enabled — extend `enabled_events` via `scripts/stripe-webhook-endpoint.ts` when Phase 5 starts consuming invoice events, which rotates the signing secret into Vercel). Still pending for real launch (not Phase 5 blockers): Resend domain verification, custom domain + `NEXT_PUBLIC_APP_URL` update, live Stripe keys. (Optional hygiene, Harry: change `sslmode=require` → `sslmode=verify-full` in both `.env.local` URLs — same behavior today, silences pg's forward-compat warning.)
 
 ## Decision log
 
@@ -25,12 +25,14 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 - 2026-07-18 · Presale is the first deployable milestone (vertical slice, live by end of August), ahead of billing/booking engines. *(Harry)*
 - 2026-07-18 · Client will open their own Stripe AU account (in progress — has none today). Harry controls `lessence.com.au` DNS; Resend verification on him.
 - 2026-07-18 · Founding $42/wk 12-month price lock implemented as a Stripe **Subscription Schedule**: phase 1 = founding price × 52 weeks starting 2026-10-05, phase 2 = standard two-a-week price. *(kit default)*
+- 2026-07-19 · **Billing anchor: weekly renewal on the member's signup day** (open question 1 resolved — Harry). No prorated first invoice; portal copy shows the member's actual renewal day, not "renews Mon". Phase 5 builds to this.
+- 2026-07-19 · Correction to 2026-07-18 entry: Harry does **not** yet control `lessence.com.au` — the domain is not purchased. Domain purchase (site + email sender domain are the same buy) is a pre-launch item; Resend verification is impossible until then (personal Gmail cannot be a verified sender). Console fallback / `onboarding@resend.dev` test sends in the interim. *(Harry)*
 - 2026-07-18 · Phase 1 stack pins: Next.js 16.2.10 (App Router, Turbopack, TS strict), React 19.2.4, Vitest 4, Prisma 7.8, Stripe SDK 22, Zod 4, pnpm 11. `turbopack.root` pinned in `next.config.ts` (a stray lockfile in the user home dir otherwise misroots the workspace). *(Phase 1)*
 - 2026-07-18 · Spacing scale interpreted as 7px quarter-steps of the 28px unit: `--space-N` = N×7px (N ∈ 1,2,3,4,6,8), so the prototype's `--space-3` = 21px. *(Phase 1 interpretation — phase file names only "28px/14px spacing scale as variables")*
 
 ## Open questions (resolve with Harry/client — defaults noted)
 
-1. **Weekly billing anchor.** MASTER-PROMPT says grants land on a Monday anchor; portal copy says "membership renews Mon". Default implemented in Phase 5: **renew weekly on signup day** (simple, no prorated first invoice, "Pay $56" stays literally true) with portal copy showing the member's actual renewal day. Alternative if client insists on Mondays: `billing_cycle_anchor` = next Monday with a prorated first charge and adjusted checkout copy. Confirm before Phase 5.
+1. ~~**Weekly billing anchor.**~~ Resolved 2026-07-19 (Harry): **renew weekly on signup day** — see decision log.
 2. **Class duration** isn't in the spec. Default: 50 minutes (display + calendar exports later). Confirm with client.
 3. **Frozen members and existing credits.** Freeze pauses billing + grants; default interpretation: members may still *spend* credits they already hold while frozen. Confirm.
 
@@ -38,8 +40,8 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 
 - ~~Stripe account creation~~ — test-mode keys landed in `.env.local` and work (catalogue created 2026-07-18); live-mode keys + AU verification still ahead of launch. `STRIPE_WEBHOOK_SECRET` is still a placeholder — real value comes from `stripe listen` (local) or the dashboard webhook endpoint (deployed).
 - ~~Vercel project~~ — done 2026-07-19: Harry installed + authenticated the Vercel CLI; project `hariprasath3/lessence-pilates` created and deployed from this machine (env vars pushed via CLI, never committed).
-- Resend domain verification for lessence.com.au (Harry) — console fallback in use meanwhile, **including in production**: confirmation emails currently land in Vercel function logs, not inboxes. Verify the domain + set `RESEND_API_KEY`/`EMAIL_FROM` in Vercel before real presale traffic.
-- Custom domain (lessence.com.au → Vercel) + live Stripe keys — required before public launch; everything runs on the vercel.app URL in test mode today.
+- **Domain purchase** (Harry) — `lessence.com.au` is not yet owned (corrected 2026-07-19). One purchase unblocks two launch items: the custom domain on Vercel (+ `NEXT_PUBLIC_APP_URL`) and Resend sender verification. Until then confirmation emails land in Vercel function logs, not inboxes (Gmail cannot be a verified sender; `onboarding@resend.dev` only delivers to Harry's own Resend account email).
+- Live Stripe keys — required before public launch; everything runs on the vercel.app URL in test mode today.
 - ~~Neon project created~~ — done 2026-07-18: `ap-southeast-2`, pooled + direct URLs in `.env.local`, `init` migration applied. (Two earlier credential mixups pointed at Supabase SG/SYD — always verify hostnames before stateful DB commands.) Vercel project remains (Harry, before Phase 4).
 - ~~`phases/PHASE-2-data-layer.md` missing~~ — restored by Harry 2026-07-18 (16:27); heading and content verified as the Phase 2 spec.
 
