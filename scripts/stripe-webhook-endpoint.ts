@@ -23,8 +23,17 @@ async function main(): Promise<void> {
 
   const endpoint = await stripe().webhookEndpoints.create({
     url,
-    enabled_events: ['setup_intent.succeeded'], // Phase 4; later phases extend
-    description: "L'Essence presale — setup_intent.succeeded → confirmClaim",
+    // Must match the cases handled in src/app/api/webhooks/stripe/route.ts.
+    enabled_events: [
+      'setup_intent.succeeded',
+      'invoice.paid',
+      'invoice.payment_failed',
+      'customer.subscription.created',
+      'customer.subscription.updated',
+      'customer.subscription.deleted',
+      'payment_intent.succeeded',
+    ],
+    description: "L'Essence — presale + billing webhooks",
   });
   console.error(`created ${endpoint.id} for ${url}`);
   if (!endpoint.secret) throw new Error('Stripe returned no signing secret');

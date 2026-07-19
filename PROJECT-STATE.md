@@ -10,13 +10,13 @@ The handoff brain. Updated at every checkpoint. A cold session (Claude Code afte
 | 2 | Data layer (schema, migrations, seed) | **complete** (2026-07-18) |
 | 3 | Auth (sessions, roles, reset) | **complete** (2026-07-18) |
 | 4 | Presale vertical slice → **deploys to production** | **complete** (2026-07-19) — live at https://lessence-pilates.vercel.app |
-| 5 | Billing + credits engine | **complete** (2026-07-19) |
+| 5 | Billing + credits engine | **complete** (2026-07-19) — deployed to production 2026-07-20 |
 | 6 | Booking engine | not started |
 | 7 | Frontend completion (port prototype) | not started |
 | 8 | Hardening + launch runbook | not started |
 
 **Current phase:** 6 (booking engine) — not started
-**Next step:** Open `phases/PHASE-6-booking-engine.md` and begin. **Before or with the next production deploy** (Phase 5 code is committed but NOT deployed): run `pnpm tsx scripts/stripe-webhook-endpoint.ts` to extend the endpoint's `enabled_events` with `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created/updated/deleted`, `payment_intent.succeeded` (the script rotates the signing secret into Vercel — redeploy after), then re-run `scripts/billing-smoke.ts` mindset against the deployed URL if desired. Production today still runs Phase 4 (presale only), which is consistent — checkout/portal don't exist there until the next deploy. Still pending for real launch: Resend domain verification, custom domain + `NEXT_PUBLIC_APP_URL`, live Stripe keys, and the Stripe Dashboard smart-retry setting (ONE retry after 3 days — the dunning email promises it; noted in the webhook route header). (Optional hygiene, Harry: `sslmode=verify-full` in `.env.local` URLs.)
+**Next step:** Open `phases/PHASE-6-booking-engine.md` and begin. The Phase 5 deploy prerequisite is **done** (2026-07-20): `scripts/stripe-webhook-endpoint.ts` patched to enable all 7 handled event types and re-run against the exact URL `https://lessence-pilates.vercel.app/api/webhooks/stripe` (current endpoint `we_1Tv0C10QcgvRvmIzxpsVtoP9`; a stray endpoint from a run against the wrong `/api/webhook` path was deleted), secret stored via `vercel env add --value` (CLI 56 no longer reads piped stdin non-interactively), production redeployed with Phase 5 code, and `scripts/presale-smoke.ts` **SMOKE PASS** against the deployed URL — real webhook delivery verified post-rotation. Still pending for real launch: Resend domain verification, custom domain + `NEXT_PUBLIC_APP_URL`, live Stripe keys, and the Stripe Dashboard smart-retry setting (ONE retry after 3 days — the dunning email promises it; noted in the webhook route header). (Optional hygiene, Harry: `sslmode=verify-full` in `.env.local` URLs.)
 
 ## Decision log
 
