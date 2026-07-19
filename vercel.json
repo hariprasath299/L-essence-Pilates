@@ -9,6 +9,10 @@
     {
       "path": "/api/cron/credit-expiry",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/timetable-extend",
+      "schedule": "0 15 * * 0"
     }
   ]
 }

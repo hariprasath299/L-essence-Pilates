@@ -16,8 +16,9 @@ import { HttpError } from '../lib/errors';
 type Tx = Prisma.TransactionClient;
 
 export class InsufficientCredits extends HttpError {
+  // 422 per phases/PHASE-6-booking-engine.md (was 409 before Phase 6)
   constructor() {
-    super(409, 'You have no credits to spend.');
+    super(422, 'You have no credits to spend.');
     this.name = 'InsufficientCredits';
   }
 }
