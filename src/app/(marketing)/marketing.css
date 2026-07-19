@@ -424,6 +424,47 @@
   }
 }
 
+/* — motion layer (GSAP, home-fx.tsx) — additive only: at rest, with JS off or
+   reduced motion on, none of this shows. The progress hairline is rendered by
+   the FX component (JS-only DOM), scaleX(0) until the scrub drives it. The
+   --colrule variable lets the drawn column rules grow top-down; it defaults
+   to 1 so the rules stand as drawn without JS. — */
+
+.pg-home .scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  z-index: 40;
+  pointer-events: none;
+}
+.pg-home .cols::before,
+.pg-home .cols::after {
+  transform: scaleY(var(--colrule, 1));
+  transform-origin: top center;
+}
+
+/* micro-interactions: the outlined buttons lift a hair on hover and seat on
+   press — transform only, the component's stroke-and-fill states untouched */
+@media (prefers-reduced-motion: no-preference) {
+  .pg-home .btn {
+    transition:
+      background-color 0.18s ease,
+      transform 0.18s ease;
+  }
+  .pg-home .btn:hover {
+    transform: translateY(-1px);
+  }
+  .pg-home .btn:active {
+    transform: translateY(0);
+    transition-duration: 0.06s;
+  }
+}
+
 /* ——————————— shared page-head chrome (contact, legal, stubs) ——————————— */
 
 .page-head {

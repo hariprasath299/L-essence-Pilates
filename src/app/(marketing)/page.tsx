@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ImageSlot } from '@/components/image-slot';
 import { SiteNav } from '@/components/site-nav';
+import { HomeFx } from './home-fx';
 
 // Home — ported verbatim from prototype/index.html: hero video masthead
 // (placeholder slot + scrim, transparent nav overlaid), stats, method,
@@ -34,6 +35,7 @@ function Springs({ on, label }: { on: number; label: string }) {
 export default function HomePage() {
   return (
     <div className="pg-home">
+      <HomeFx />
       <header className="masthead">
         <ImageSlot
           label="Hero video poster — a reformer carriage mid-glide"
