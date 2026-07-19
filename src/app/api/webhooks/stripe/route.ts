@@ -2,13 +2,26 @@ import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { db } from '@/server/lib/db';
 import { stripe } from '@/server/lib/stripe';
+import {
+  handleCardUpdateSetupSucceeded,
+  handleInvoicePaid,
+  handleInvoicePaymentFailed,
+  handleSubscriptionCreated,
+  handleSubscriptionDeleted,
+  handleSubscriptionUpdated,
+} from '@/server/services/billing';
 import { confirmClaim } from '@/server/services/presale';
+import { fulfillPurchase } from '@/server/services/purchases';
 
 // Stripe is the only caller; auth is the signature over the raw body. State
 // changes happen here and only here — client-side "success" is never trusted.
 // Idempotency: the event id goes into WebhookEvent before any work (unique
 // constraint); a redelivered event is acked without reprocessing. If our own
 // processing fails, the row is removed and we 500 so Stripe redelivers.
+//
+// Go-live checklist (Stripe Dashboard, not code):
+//   Settings → Billing → Automations → Smart Retries: configure ONE retry,
+//   3 days after the failure — the dunning email promises exactly that.
 
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -36,8 +49,32 @@ export async function POST(req: Request) {
 
   try {
     switch (event.type) {
-      case 'setup_intent.succeeded':
-        await confirmClaim((event.data.object as Stripe.SetupIntent).id);
+      case 'setup_intent.succeeded': {
+        const intent = event.data.object as Stripe.SetupIntent;
+        if (intent.metadata?.purpose === 'card_update') {
+          await handleCardUpdateSetupSucceeded(intent);
+        } else {
+          await confirmClaim(intent.id);
+        }
+        break;
+      }
+      case 'invoice.paid':
+        await handleInvoicePaid(event.data.object as Stripe.Invoice);
+        break;
+      case 'invoice.payment_failed':
+        await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
+        break;
+      case 'customer.subscription.created':
+        await handleSubscriptionCreated(event.data.object as Stripe.Subscription);
+        break;
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpdated(event.data.object as Stripe.Subscription);
+        break;
+      case 'customer.subscription.deleted':
+        await handleSubscriptionDeleted(event.data.object as Stripe.Subscription);
+        break;
+      case 'payment_intent.succeeded':
+        await fulfillPurchase(event.data.object as Stripe.PaymentIntent);
         break;
       default:
         console.log(`webhook: acked unhandled event ${event.type} (${event.id})`);

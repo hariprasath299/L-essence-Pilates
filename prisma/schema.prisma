@@ -157,6 +157,7 @@ model Membership {
   frozenUntil          DateTime?
   freezesUsedThisYear  Int              @default(0)
   freezeWeeksUsedTotal Int              @default(0)
+  freezeYear           Int? // Melbourne calendar year the freeze counters refer to; lazily reset on rollover
 
   user User @relation(fields: [userId], references: [id])
   plan Plan @relation(fields: [planCode], references: [code])
@@ -231,9 +232,14 @@ model Booking {
   @@index([userId, status])
 }
 
-// APPEND-ONLY. Balance = latest balanceAfter per user.
+// APPEND-ONLY. Balance = latest balanceAfter per user — "latest" is highest
+// seq: createdAt ties inside a transaction (Postgres freezes now() per tx),
+// so the serial column is the head order. Per-user writes are serialized by
+// pg_advisory_xact_lock in the credits service, which makes seq strictly
+// monotonic per user.
 model CreditLedger {
   id           String       @id @default(cuid())
+  seq          Int          @unique @default(autoincrement())
   userId       String
   delta        Int // ±credits
   reason       LedgerReason
@@ -249,6 +255,7 @@ model CreditLedger {
   spentByBooking Booking?     @relation("BookingSpendLedger")
 
   @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, seq(sort: Desc)])
 }
 
 model WaitlistEntry {

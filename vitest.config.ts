@@ -5,6 +5,9 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // the integration suites share one database and several assert on global
+    // counts (seed rows, presale sequences) — files must not interleave
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       include: ['src/server/**'],

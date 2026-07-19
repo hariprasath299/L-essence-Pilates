@@ -79,6 +79,27 @@ export function presaleRefundEmail(name: string): Omit<EmailMessage, 'to'> {
   };
 }
 
+// Phase 5: dunning. The retry cadence stated here (once more in three days)
+// matches the Stripe Dashboard smart-retry setting on the go-live checklist.
+export function paymentFailedEmail(name: string, link: string): Omit<EmailMessage, 'to'> {
+  return {
+    subject: "Your weekly payment didn't go through",
+    text: [
+      `Hi ${name},`,
+      '',
+      "This week's membership payment didn't go through. Nothing is paused — you can keep booking as usual while it sorts itself out.",
+      '',
+      "We'll try the card once more in three days. If a new card is the fix, use this link — no sign-in needed:",
+      '',
+      link,
+      '',
+      'The link works once and expires in seven days.',
+      '',
+      "L'Essence Pilates",
+    ].join('\n'),
+  };
+}
+
 // First template (Phase 3): password reset. Plain text, one link, on-voice.
 export function passwordResetEmail(name: string, link: string): Omit<EmailMessage, 'to'> {
   return {

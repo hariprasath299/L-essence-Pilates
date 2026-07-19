@@ -5,6 +5,10 @@
     {
       "path": "/api/cron/presale-refund-guard",
       "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/cron/credit-expiry",
+      "schedule": "0 14 * * *"
     }
   ]
 }
