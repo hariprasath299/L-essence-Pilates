@@ -48,3 +48,6 @@ next-env.d.ts
 
 # committed env template is the one exception to .env*
 !.env.example
+
+.vercel
+.env*
