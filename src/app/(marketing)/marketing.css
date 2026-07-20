@@ -24,9 +24,12 @@
 .nav a:hover {
   color: var(--color-accent-700);
 }
+/* Gold at nav size is body text, not a large display figure, so it takes the
+   700 step (5.9:1) rather than the bare accent (3.0:1) — the latter is a
+   stroke/large-text colour and fails AA at 14px. */
 .nav a[aria-current='page'],
 .nav a[aria-current='location'] {
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 .nav .nav-brand {
   font-family: var(--font-heading);
@@ -34,7 +37,7 @@
   margin-right: auto;
 }
 .nav a.btn {
-  color: var(--color-accent);
+  color: var(--color-accent-700);
 }
 @media (max-width: 480px) {
   /* phone width: the nav keeps brand + the one action (§3) */
@@ -493,6 +496,519 @@
   color: color-mix(in srgb, var(--color-text) 70%, transparent);
 }
 
+/* ————————————————— timetable (prototype/timetable.html) ————————————————— */
+
+.pg-timetable .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--half) var(--leading);
+  padding: var(--leading) 0;
+}
+.pg-timetable .filters .seg {
+  flex-wrap: wrap;
+}
+.pg-timetable .filters select.input {
+  /* prototype says 36px; the 44px touch-target floor wins (deviation log) */
+  min-height: 44px;
+  width: auto;
+  flex: 0 0 auto;
+}
+.pg-timetable .count {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-feature-settings: 'tnum' 1;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.pg-timetable .sched {
+  padding: 0 0 calc(2 * var(--leading));
+}
+.pg-timetable .sched .table {
+  width: 100%;
+}
+.pg-timetable .sched td,
+.pg-timetable .sched th {
+  vertical-align: middle;
+}
+.pg-timetable .t-time {
+  font-feature-settings: 'tnum' 1;
+  white-space: nowrap;
+  width: 1%;
+}
+.pg-timetable .t-class {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  white-space: nowrap;
+}
+.pg-timetable .t-avail {
+  white-space: nowrap;
+  font-feature-settings: 'tnum' 1;
+}
+.pg-timetable .t-avail .low {
+  color: var(--color-accent-700);
+}
+.pg-timetable .t-avail .wait {
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.pg-timetable .t-book {
+  text-align: right;
+  width: 1%;
+}
+.pg-timetable .t-book .btn {
+  white-space: nowrap;
+}
+.pg-timetable .empty {
+  padding: calc(1.5 * var(--leading)) 0;
+  font-size: 15.5px;
+  line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+@media (max-width: 640px) {
+  .pg-timetable .t-instr {
+    display: none;
+  }
+  .pg-timetable .filters select.input {
+    flex: 1;
+  }
+}
+
+/* ————————————————— pricing (prototype/pricing.html) ————————————————— */
+
+.pg-pricing .plans {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  --col-gap: calc(3 * var(--leading));
+  gap: var(--leading) var(--col-gap);
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading));
+}
+.pg-pricing .plans::before {
+  content: '';
+  position: absolute;
+  top: calc(1.5 * var(--leading));
+  bottom: calc(2 * var(--leading));
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--color-divider);
+}
+.pg-pricing .plans h2 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: var(--leading);
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+}
+.pg-pricing .plans .col-note {
+  font-size: 15.5px;
+  line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0;
+}
+.pg-pricing .plan {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--leading);
+  padding: var(--leading) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.pg-pricing .plan:last-of-type {
+  border-bottom: 0;
+}
+.pg-pricing .plan .name {
+  font-family: var(--font-heading);
+  font-size: 21px;
+  margin: 0;
+}
+.pg-pricing .plan .detail {
+  font-size: 14px;
+  line-height: calc(0.75 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin: 6px 0 0;
+  max-width: 34ch;
+}
+.pg-pricing .plan .price {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  white-space: nowrap;
+  font-feature-settings: 'tnum' 1;
+  margin: 0;
+}
+.pg-pricing .plan .price small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.pg-pricing .plan.hi .price {
+  color: var(--color-accent-700);
+}
+.pg-pricing .honest {
+  padding: calc(2 * var(--leading)) 0 calc(2.5 * var(--leading));
+}
+.pg-pricing .honest .grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(1.5 * var(--leading)) calc(2 * var(--leading));
+  margin-top: var(--leading);
+}
+.pg-pricing .honest h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: var(--leading);
+  margin: 0;
+}
+.pg-pricing .honest p {
+  font-size: 15.5px;
+  line-height: var(--leading);
+  margin: calc(var(--half) / 2) 0 0;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  max-width: 52ch;
+}
+@media (max-width: 860px) {
+  .pg-pricing .plans {
+    grid-template-columns: 1fr;
+  }
+  .pg-pricing .plans::before {
+    content: none;
+  }
+  .pg-pricing .honest .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ————————————————— membership (prototype/membership.html) ————————————————— */
+
+.pg-membership .tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--leading);
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading));
+}
+.pg-membership .tier {
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  padding: var(--leading);
+  display: flex;
+  flex-direction: column;
+  gap: var(--half);
+}
+.pg-membership .tier.hi {
+  border-color: var(--color-accent);
+}
+.pg-membership .tier .name {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: var(--leading);
+  margin: 0;
+}
+.pg-membership .tier .price {
+  font-family: var(--font-heading);
+  font-size: 38px;
+  margin: 0;
+  font-feature-settings: 'tnum' 1;
+}
+.pg-membership .tier .price small {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.pg-membership .tier.hi .price {
+  color: var(--color-accent-700);
+}
+.pg-membership .tier p.detail {
+  font-size: 15px;
+  line-height: calc(0.75 * var(--leading));
+  margin: 0;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+}
+.pg-membership .tier .most {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-700);
+  margin: 0;
+}
+.pg-membership .tier .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.pg-membership .included {
+  padding: calc(2 * var(--leading)) 0 calc(2.5 * var(--leading));
+}
+.pg-membership .included .grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(1.5 * var(--leading)) calc(2 * var(--leading));
+  margin-top: var(--leading);
+}
+.pg-membership .included h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: var(--leading);
+  margin: 0;
+}
+.pg-membership .included p {
+  font-size: 15.5px;
+  line-height: var(--leading);
+  margin: calc(var(--half) / 2) 0 0;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  max-width: 52ch;
+}
+.pg-membership .cta .row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+@media (max-width: 860px) {
+  .pg-membership .tiers {
+    grid-template-columns: 1fr;
+  }
+  .pg-membership .included .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ————————————————— studio (prototype/studio.html) ————————————————— */
+
+.pg-studio .hero-plate {
+  margin: 0 0 calc(2 * var(--leading));
+}
+.pg-studio .hero-plate .image-slot {
+  width: 100%;
+  aspect-ratio: 21 / 9;
+}
+.pg-studio .split {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--leading) clamp(24px, 5vw, 96px);
+  align-items: center;
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading));
+}
+.pg-studio .split.rev {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+.pg-studio .split h2 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: calc(1.5 * var(--leading));
+  letter-spacing: -0.008em;
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+}
+.pg-studio .split p {
+  font-size: 15.5px;
+  line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0;
+  max-width: 48ch;
+  text-align: justify;
+  hyphens: auto;
+}
+.pg-studio .split figure {
+  margin: 0;
+  width: 100%;
+}
+.pg-studio .split figure .image-slot {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.pg-studio .kit {
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading));
+}
+.pg-studio .kit .grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--leading);
+  margin-top: var(--leading);
+}
+.pg-studio .kit h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 21px;
+  margin: 0;
+}
+.pg-studio .kit p {
+  font-size: 14px;
+  line-height: calc(0.75 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin: 6px 0 0;
+}
+@media (max-width: 860px) {
+  .pg-studio .split,
+  .pg-studio .split.rev {
+    grid-template-columns: 1fr;
+  }
+  .pg-studio .kit .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ————————————————— instructors (prototype/instructors.html) ————————————————— */
+
+.pg-instructors .profile {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--leading) clamp(24px, 5vw, 96px);
+  align-items: start;
+  padding: calc(2 * var(--leading)) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.pg-instructors .profile:last-of-type {
+  border-bottom: 0;
+}
+.pg-instructors .profile figure {
+  margin: 0;
+  width: min(360px, 100%);
+}
+.pg-instructors .profile figure .image-slot {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+.pg-instructors .profile h2 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: calc(1.5 * var(--leading));
+  letter-spacing: -0.008em;
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+}
+.pg-instructors .cred {
+  font-size: 13px;
+  line-height: var(--half);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-700);
+  font-feature-settings: 'tnum' 1;
+  margin: var(--half) 0 0;
+}
+.pg-instructors .profile p.bio {
+  font-size: 15.5px;
+  line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: var(--leading) 0 0;
+  max-width: 56ch;
+  text-align: justify;
+  hyphens: auto;
+}
+.pg-instructors .teaches {
+  font-size: 14px;
+  line-height: calc(0.75 * var(--leading));
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  font-feature-settings: 'tnum' 1;
+  margin: var(--leading) 0 0;
+}
+.pg-instructors .teaches a {
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+}
+.pg-instructors .teaches a:hover {
+  color: var(--color-accent-700);
+}
+@media (max-width: 720px) {
+  .pg-instructors .profile {
+    grid-template-columns: 1fr;
+  }
+  .pg-instructors .profile figure {
+    width: min(280px, 100%);
+  }
+}
+
+/* ————————————————— faq (prototype/faq.html) ————————————————— */
+
+.pg-faq .faq {
+  max-width: 760px;
+  padding: var(--leading) 0 calc(2 * var(--leading));
+}
+.pg-faq .faq details {
+  border-bottom: 1px solid var(--color-divider);
+}
+.pg-faq .faq summary {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  line-height: calc(1.25 * var(--leading));
+  padding: var(--leading) 0;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--leading);
+}
+.pg-faq .faq summary::-webkit-details-marker {
+  display: none;
+}
+.pg-faq .faq summary::after {
+  content: '+';
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1;
+}
+.pg-faq .faq details[open] summary::after {
+  content: '–';
+}
+.pg-faq .faq summary:hover {
+  color: var(--color-accent-700);
+}
+.pg-faq .faq summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.pg-faq .faq details p {
+  font-size: 15.5px;
+  line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: 0 0 var(--leading);
+  max-width: 58ch;
+}
+.pg-faq .faq details a {
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+}
+.pg-faq .faq details a:hover {
+  color: var(--color-accent-700);
+}
+
+/* — shared marketing CTA band (pricing, studio, faq, membership) — */
+
+.pg-pricing .cta,
+.pg-membership .cta,
+.pg-studio .cta,
+.pg-faq .cta {
+  padding: calc(1.5 * var(--leading)) 0 calc(2 * var(--leading));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--half) var(--leading);
+}
+.pg-pricing .cta p,
+.pg-membership .cta p,
+.pg-studio .cta p,
+.pg-faq .cta p {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  margin: 0;
+  font-feature-settings: 'tnum' 1;
+}
+.pg-pricing .cta .btn,
+.pg-membership .cta .btn,
+.pg-studio .cta .btn,
+.pg-faq .cta .btn {
+  white-space: nowrap;
+}
+
 /* ————————————————— contact (prototype/contact.html) ————————————————— */
 
 .pg-contact .contact {
@@ -781,12 +1297,6 @@
 .pg-presale .checkout .signin-note {
   font-size: 14px;
   margin-top: var(--half);
-}
-
-/* ————————————————— stubs (opening 5 October) ————————————————— */
-
-.pg-stub main {
-  min-height: 40vh;
 }
 
 /* ————————————————— checkout (prototype/checkout.html) ————————————————— */

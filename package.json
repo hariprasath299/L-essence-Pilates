@@ -10,7 +10,9 @@
     "test": "vitest run",
     "postinstall": "prisma generate",
     "seed": "tsx prisma/seed.ts",
-    "stripe:setup": "tsx scripts/stripe-setup.ts"
+    "stripe:setup": "tsx scripts/stripe-setup.ts",
+    "copy:diff": "tsx scripts/copy-diff.ts",
+    "smoke:portal": "tsx scripts/portal-smoke.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",

@@ -5,10 +5,10 @@ import { loadStripe } from '@stripe/stripe-js';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-// Client half of the portal placeholder: welcome-state polling while the
-// webhook lands, freeze/resume/cancel, and one-off purchases. All state
+// The portal's Stripe-Elements corner: welcome-state polling while the webhook
+// lands, one-off credit purchases, and the signed-in card update. All state
 // changes happen server-side (webhooks / API routes); these components only
-// ask and refresh.
+// ask and refresh. The screens themselves live in portal-app.tsx.
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '');
 
@@ -65,87 +65,91 @@ export function WelcomeWatch({ waiting }: { waiting: boolean }) {
   );
 }
 
-export function MembershipActions({
-  status,
-  cancelAt,
-}: {
-  status: string;
-  cancelAt: string | null;
-}) {
-  const router = useRouter();
-  const [weeks, setWeeks] = useState(1);
+/**
+ * Signed-in card update (Account → Payment method). Same SetupIntent path as
+ * the emailed dunning link, so the card only really changes when
+ * setup_intent.succeeded lands on the webhook.
+ */
+export function CardUpdate({ onDone }: { onDone: () => void }) {
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function act(url: string, body?: unknown) {
+  async function start() {
     setBusy(true);
     setError(null);
-    const res = await postJson(url, body);
-    if (!res.ok) setError(res.data.error ?? 'Something went wrong. Try again.');
-    router.refresh();
+    const res = await postJson('/api/account/card');
+    if (!res.ok || !res.data.clientSecret) {
+      setError(res.data.error ?? 'The card form could not be opened. Try again.');
+    } else {
+      setClientSecret(res.data.clientSecret);
+    }
     setBusy(false);
   }
 
+  if (clientSecret) {
+    return (
+      <Elements stripe={stripePromise} options={{ clientSecret, appearance }}>
+        <SetupBox onDone={onDone} onBack={() => setClientSecret(null)} />
+      </Elements>
+    );
+  }
+
   return (
-    <div>
-      {status === 'active' && !cancelAt && (
-        <div className="row">
-          <label htmlFor="freeze-weeks" style={{ fontSize: 13 }}>
-            Freeze for
-          </label>
-          <select
-            id="freeze-weeks"
-            className="input"
-            value={weeks}
-            onChange={(e) => setWeeks(Number(e.target.value))}
-          >
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                {n} week{n > 1 ? 's' : ''}
-              </option>
-            ))}
-          </select>
-          <button
-            className="btn btn-secondary"
-            disabled={busy}
-            onClick={() => act('/api/membership/freeze', { weeks })}
-          >
-            Freeze
-          </button>
-        </div>
-      )}
-      {status === 'frozen' && (
-        <div className="row">
-          <button
-            className="btn btn-secondary"
-            disabled={busy}
-            onClick={() => act('/api/membership/resume')}
-          >
-            Resume now
-          </button>
-        </div>
-      )}
-      {status !== 'cancelled' && !cancelAt && (
-        <div className="row">
-          <button
-            className="btn btn-ghost"
-            disabled={busy}
-            onClick={() => {
-              if (window.confirm('Cancel your membership? It runs to the end of the paid week; credits and history stay.')) {
-                void act('/api/membership/cancel');
-              }
-            }}
-          >
-            Cancel membership
-          </button>
-        </div>
-      )}
+    <>
+      <button type="button" className="btn btn-secondary" disabled={busy} onClick={start}>
+        {busy ? 'Opening…' : 'Update'}
+      </button>
       {error && (
         <p className="err" role="alert">
           {error}
         </p>
       )}
-    </div>
+    </>
+  );
+}
+
+function SetupBox({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!stripe || !elements) return;
+    setBusy(true);
+    setError(null);
+    const result = await stripe.confirmSetup({
+      elements,
+      confirmParams: { return_url: `${window.location.origin}/portal` },
+      redirect: 'if_required',
+    });
+    if (result.error) {
+      setError(result.error.message ?? 'That card could not be saved. Try again.');
+      setBusy(false);
+      return;
+    }
+    onDone();
+  }
+
+  return (
+    <form onSubmit={submit} aria-label="New card details">
+      <PaymentElement />
+      {error && (
+        <p className="err" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="row" style={{ marginTop: 'var(--half)' }}>
+        <button type="submit" className="btn btn-primary" disabled={busy || !stripe || !elements}>
+          {busy ? 'Saving…' : 'Save card'}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onBack} disabled={busy}>
+          Back
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -281,19 +285,3 @@ function PurchaseBox({ onDone, onBack }: { onDone: () => void; onBack: () => voi
   );
 }
 
-export function SignOutLink() {
-  const router = useRouter();
-  return (
-    <a
-      href="#"
-      onClick={async (e) => {
-        e.preventDefault();
-        await postJson('/api/auth/logout');
-        router.push('/');
-        router.refresh();
-      }}
-    >
-      Sign out
-    </a>
-  );
-}

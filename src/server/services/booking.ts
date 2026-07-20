@@ -419,6 +419,43 @@ export async function listSessions(
   }));
 }
 
+// —— the member's own bookings (portal Bookings tab, Phase 7) ——
+
+export type MyBookingView = {
+  sessionId: string;
+  startsAt: string; // ISO UTC
+  classType: string;
+  instructor: string;
+  status: BookingStatus;
+  spentCredit: boolean;
+  cancelBy: string; // ISO UTC — startsAt − 12h, the refund boundary
+};
+
+export async function listMyBookings(
+  userId: string,
+): Promise<{ upcoming: MyBookingView[]; past: MyBookingView[] }> {
+  const rows = await db.booking.findMany({
+    where: { userId, status: { not: BookingStatus.cancelled } },
+    include: { session: { include: { classType: true, instructor: true } } },
+  });
+  const now = Date.now();
+  const views = rows
+    .map((b) => ({
+      sessionId: b.sessionId,
+      startsAt: b.session.startsAt.toISOString(),
+      classType: b.session.classType.name,
+      instructor: b.session.instructor.name,
+      status: b.status,
+      spentCredit: b.spendLedgerId != null,
+      cancelBy: new Date(b.session.startsAt.getTime() - CANCEL_CUTOFF_MS).toISOString(),
+    }))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  return {
+    upcoming: views.filter((v) => Date.parse(v.startsAt) > now),
+    past: views.filter((v) => Date.parse(v.startsAt) <= now).reverse().slice(0, 20),
+  };
+}
+
 // —— timetable horizon (weekly cron) ——
 
 export const HORIZON_DAYS = 12 * 7;

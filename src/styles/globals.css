@@ -170,6 +170,20 @@ img {
   max-width: var(--measure);
 }
 
+/* present to assistive technology, absent from the page — for headings a
+   sighted reader gets from context (e.g. the timetable's action column) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* — buttons: color as stroke, not fill — 1px borders, transparent fills,
    hover/pressed tints from the accent ramp — */
 
@@ -227,7 +241,8 @@ img {
 
 /* app views (portal, staff): 48px control floor */
 .app-view .btn,
-.app-view .input {
+.app-view .input,
+.app-view .seg-opt {
   min-height: 48px;
 }
 
@@ -249,6 +264,87 @@ img {
 
 .input::placeholder {
   color: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+/* — segmented control (derived: shipped in the unexported ds-base assets;
+   re-derived from prototype usage — timetable day picker, instructor-app
+   session nav — in the system's stroke-not-fill voice: a row of radio
+   labels, the chosen option outlined in gold, never filled) — */
+
+.seg {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.seg-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px; /* touch-target floor */
+  padding: 0 var(--half);
+  font-size: 15.5px;
+  line-height: 1.2;
+  font-feature-settings: 'tnum' 1;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.seg-opt:hover {
+  background: var(--color-accent-100);
+  color: var(--color-text);
+}
+
+.seg-opt:has(input:checked) {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.seg-opt:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.seg-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* — table (derived, same cause): editorial schedule table — hairline row
+   seams carry the structure, column heads speak in the kicker voice — */
+
+.table {
+  border-collapse: collapse;
+}
+
+.table th {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: var(--half);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+
+.table th,
+.table td {
+  padding: var(--half) var(--leading) var(--half) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
 }
 
 /* — card: bordered and unfilled, no solid accent blocks, no heavy shadows — */

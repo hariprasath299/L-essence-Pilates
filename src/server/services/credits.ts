@@ -2,6 +2,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import { GrantSource, LedgerReason } from '../../generated/prisma/enums';
 import { db } from '../lib/db';
 import { HttpError } from '../lib/errors';
+import { melbourneDayKey } from '../lib/time';
 
 // The credits ledger (phases/PHASE-5-billing-credits.md task 1). Every credit
 // movement in the system funnels through these functions, inside a caller-
@@ -41,6 +42,27 @@ async function headBalance(tx: Tx, userId: string): Promise<number> {
 /** Latest balanceAfter (0 with no rows). Read-only — no lock, no tx needed. */
 export async function getBalance(userId: string, client: Tx = db): Promise<number> {
   return headBalance(client, userId);
+}
+
+export type ExpirySummary = { count: number; expiresAt: Date };
+
+/**
+ * The portal's expiry line: how many credits lapse on the *next* expiry date
+ * (all grants sharing that UTC instant's Melbourne day). Read-only.
+ */
+export async function nextExpiry(userId: string): Promise<ExpirySummary | null> {
+  const grants = await db.creditGrant.findMany({
+    where: { userId, remaining: { gt: 0 }, expiresAt: { gt: new Date() } },
+    orderBy: { expiresAt: 'asc' },
+    select: { remaining: true, expiresAt: true },
+  });
+  const first = grants[0]?.expiresAt;
+  if (!first) return null;
+  const day = melbourneDayKey(first);
+  const count = grants
+    .filter((g) => g.expiresAt && melbourneDayKey(g.expiresAt) === day)
+    .reduce((sum, g) => sum + g.remaining, 0);
+  return { count, expiresAt: first };
 }
 
 const REASON_FOR_SOURCE: Record<GrantSource, LedgerReason> = {

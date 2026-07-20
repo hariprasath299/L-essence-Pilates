@@ -523,7 +523,7 @@ export async function cancelMembership(userId: string): Promise<{ cancelAt: Date
   return { cancelAt };
 }
 
-// —— portal placeholder data ——
+// —— portal read models (Phase 7) ——
 
 export type LedgerRow = {
   seq: number;
@@ -531,6 +531,9 @@ export type LedgerRow = {
   reason: LedgerReason;
   balanceAfter: number;
   createdAt: Date;
+  /** For booking rows: the class the credit moved for. */
+  session: { classType: string; startsAt: Date } | null;
+  grantSource: GrantSource | null;
 };
 
 export async function getLedger(userId: string, take = 50): Promise<LedgerRow[]> {
@@ -538,7 +541,72 @@ export async function getLedger(userId: string, take = 50): Promise<LedgerRow[]>
     where: { userId },
     orderBy: { seq: 'desc' },
     take,
-    select: { seq: true, delta: true, reason: true, balanceAfter: true, createdAt: true },
+    include: {
+      booking: { select: { session: { select: { startsAt: true, classType: { select: { name: true } } } } } },
+      grant: { select: { source: true } },
+    },
   });
-  return rows;
+  return rows.map((r) => ({
+    seq: r.seq,
+    delta: r.delta,
+    reason: r.reason,
+    balanceAfter: r.balanceAfter,
+    createdAt: r.createdAt,
+    session: r.booking
+      ? { classType: r.booking.session.classType.name, startsAt: r.booking.session.startsAt }
+      : null,
+    grantSource: r.grant?.source ?? null,
+  }));
+}
+
+export type CardView = { brand: string; last4: string; expMonth: number; expYear: number };
+
+/** The card on file: the customer's default payment method (or newest card). */
+export async function getPaymentMethod(userId: string): Promise<CardView | null> {
+  const user = await db.user.findUnique({ where: { id: userId } });
+  if (!user?.stripeCustomerId) return null;
+  const customer = await stripe().customers.retrieve(user.stripeCustomerId, {
+    expand: ['invoice_settings.default_payment_method'],
+  });
+  if (customer.deleted) return null;
+  let pm = customer.invoice_settings?.default_payment_method ?? null;
+  if (!pm || typeof pm === 'string') {
+    const list = await stripe().paymentMethods.list({
+      customer: user.stripeCustomerId,
+      type: 'card',
+      limit: 1,
+    });
+    pm = list.data[0] ?? null;
+  }
+  const card = pm && typeof pm !== 'string' ? pm.card : null;
+  if (!card) return null;
+  return { brand: card.brand, last4: card.last4, expMonth: card.exp_month, expYear: card.exp_year };
+}
+
+/**
+ * Signed-in card update (portal Account tab): same SetupIntent flow as the
+ * dunning link, driven by an internal single-use token that is never emailed —
+ * so the existing setup_intent.succeeded handler applies the new card.
+ */
+export async function startCardUpdateForUser(userId: string): Promise<{ clientSecret: string }> {
+  const user = await db.user.findUnique({ where: { id: userId } });
+  if (!user?.stripeCustomerId) {
+    throw new HttpError(400, 'This account has no payment record to update.');
+  }
+  const token = await db.actionToken.create({
+    data: {
+      tokenHash: hashToken(generateToken()),
+      purpose: TokenPurpose.card_update,
+      userId,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    },
+  });
+  const intent = await stripe().setupIntents.create({
+    customer: user.stripeCustomerId,
+    usage: 'off_session',
+    payment_method_types: ['card'],
+    metadata: { userId, purpose: 'card_update', tokenId: token.id },
+  });
+  if (!intent.client_secret) throw new HttpError(500, 'Stripe did not return a client secret.');
+  return { clientSecret: intent.client_secret };
 }
