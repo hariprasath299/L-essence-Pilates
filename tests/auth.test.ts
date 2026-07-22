@@ -4,7 +4,7 @@ import { safeNextPath } from '@/lib/safe-next';
 import { HttpError } from '@/server/lib/errors';
 import { assertSameOrigin } from '@/server/lib/origin';
 import { hash, verify } from '@/server/lib/password';
-import { clientIp, rateLimit } from '@/server/lib/rate-limit';
+import { clientIp, emailKey } from '@/server/lib/request';
 import { assertRole, roleAllows } from '@/server/lib/roles';
 import { generateToken, hashToken } from '@/server/lib/token';
 
@@ -124,19 +124,14 @@ describe('same-origin assertion (CSRF)', () => {
   });
 });
 
-describe('naive rate limit', () => {
-  it('allows 10 per minute per key, then throws 429; other keys unaffected', () => {
-    const key = `test:${Date.now()}:${Math.random()}`;
-    for (let i = 0; i < 10; i += 1) expect(() => rateLimit(key)).not.toThrow();
-    let thrown: unknown;
-    try {
-      rateLimit(key);
-    } catch (error) {
-      thrown = error;
+describe('rate limit keys', () => {
+  // the bucket itself lives in Postgres from Phase 8 — see rate-limit-db.test.ts
+  it('normalises an email into one bucket regardless of case or padding', () => {
+    expect(emailKey('  Bob@Example.COM ')).toBe('bob@example.com');
+    expect(emailKey('bob@example.com')).toBe('bob@example.com');
+    for (const empty of ['', '   ', null, undefined, 42, {}]) {
+      expect(emailKey(empty)).toBeNull();
     }
-    expect(thrown).toBeInstanceOf(HttpError);
-    expect((thrown as HttpError).status).toBe(429);
-    expect(() => rateLimit(`${key}:other`)).not.toThrow();
   });
 
   it('takes the first x-forwarded-for hop as the client ip', () => {

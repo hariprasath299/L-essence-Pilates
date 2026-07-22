@@ -322,3 +322,15 @@ model AppSetting {
   key   String @id
   value String
 }
+
+// Phase 8: token buckets for rate limiting, one row per (endpoint, IP|account).
+// In Postgres rather than memory so the limit survives cold starts and is
+// shared across serverless instances. Swept by the daily credit-expiry cron.
+model RateLimit {
+  key       String   @id
+  tokens    Float
+  updatedAt DateTime
+
+  // sweeping by age is the only scan the app makes against this table
+  @@index([updatedAt])
+}

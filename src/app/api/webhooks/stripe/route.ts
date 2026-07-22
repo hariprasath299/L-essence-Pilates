@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { db } from '@/server/lib/db';
+import { logEvent } from '@/server/lib/log';
 import { stripe } from '@/server/lib/stripe';
 import {
   handleCardUpdateSetupSucceeded,
@@ -24,9 +25,11 @@ import { fulfillPurchase } from '@/server/services/purchases';
 //   3 days after the failure — the dunning email promises exactly that.
 
 export async function POST(req: Request) {
+  const started = Date.now();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const signature = req.headers.get('stripe-signature');
   if (!secret || !signature) {
+    logEvent('webhook', { outcome: 'unsigned' });
     return NextResponse.json({ error: 'Missing webhook signature.' }, { status: 400 });
   }
 
@@ -34,6 +37,7 @@ export async function POST(req: Request) {
   try {
     event = await stripe().webhooks.constructEventAsync(await req.text(), signature, secret);
   } catch {
+    logEvent('webhook', { outcome: 'bad-signature' });
     return NextResponse.json({ error: 'Webhook signature verification failed.' }, { status: 400 });
   }
 
@@ -41,8 +45,10 @@ export async function POST(req: Request) {
     await db.webhookEvent.create({ data: { id: event.id, type: event.type } });
   } catch (error) {
     if ((error as { code?: string }).code === 'P2002') {
+      logEvent('webhook', { eventId: event.id, type: event.type, outcome: 'duplicate' });
       return NextResponse.json({ received: true, duplicate: true });
     }
+    logEvent('webhook', { eventId: event.id, type: event.type, outcome: 'not-recorded' });
     console.error('webhook: could not record event', error);
     return NextResponse.json({ error: 'Could not record event.' }, { status: 500 });
   }
@@ -77,11 +83,30 @@ export async function POST(req: Request) {
         await fulfillPurchase(event.data.object as Stripe.PaymentIntent);
         break;
       default:
-        console.log(`webhook: acked unhandled event ${event.type} (${event.id})`);
+        logEvent('webhook', {
+          eventId: event.id,
+          type: event.type,
+          outcome: 'unhandled',
+          ms: Date.now() - started,
+        });
+        return NextResponse.json({ received: true });
     }
+    logEvent('webhook', {
+      eventId: event.id,
+      type: event.type,
+      outcome: 'processed',
+      ms: Date.now() - started,
+    });
     return NextResponse.json({ received: true });
   } catch (error) {
     // our failure: forget the event so Stripe's retry gets a clean run
+    logEvent('webhook', {
+      eventId: event.id,
+      type: event.type,
+      outcome: 'failed',
+      ms: Date.now() - started,
+      error: String(error),
+    });
     console.error(`webhook: processing ${event.type} (${event.id}) failed`, error);
     await db.webhookEvent.deleteMany({ where: { id: event.id } });
     return NextResponse.json({ error: 'Processing failed.' }, { status: 500 });

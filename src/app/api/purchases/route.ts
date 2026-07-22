@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { jsonError, readJson } from '@/server/lib/api';
 import { assertSameOrigin } from '@/server/lib/origin';
-import { clientIp, rateLimit } from '@/server/lib/rate-limit';
+import { LIMITS, rateLimit } from '@/server/lib/rate-limit';
+import { clientIp } from '@/server/lib/request';
 import { requireUser } from '@/server/lib/session';
 import { startPurchase } from '@/server/services/purchases';
 
@@ -15,8 +16,13 @@ const bodySchema = z.object({
 export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
-    rateLimit(`purchases:${clientIp(req)}`);
+    // after requireUser so the limit can name the account: an anonymous flood
+    // costs the same session lookup either way
     const user = await requireUser();
+    await rateLimit(
+      [`purchase:ip:${clientIp(req)}`, `purchase:user:${user.id}`],
+      LIMITS.purchase,
+    );
     const { product } = bodySchema.parse(await readJson(req));
     const result = await startPurchase(user.id, product);
     return NextResponse.json(result);

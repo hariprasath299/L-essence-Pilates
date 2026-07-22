@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { jsonError } from '@/server/lib/api';
 import { db } from '@/server/lib/db';
 import { assertSameOrigin } from '@/server/lib/origin';
-import { clientIp, rateLimit } from '@/server/lib/rate-limit';
+import { LIMITS, rateLimit } from '@/server/lib/rate-limit';
+import { clientIp } from '@/server/lib/request';
 import { requireUser } from '@/server/lib/session';
 import { startClaim } from '@/server/services/presale';
 
@@ -23,8 +24,11 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
-    rateLimit(`presale-claim:${clientIp(req)}`);
     const user = await requireUser();
+    await rateLimit(
+      [`presale:ip:${clientIp(req)}`, `presale:user:${user.id}`],
+      LIMITS.presale,
+    );
     const { clientSecret } = await startClaim(user.id);
     return NextResponse.json({ clientSecret });
   } catch (error) {

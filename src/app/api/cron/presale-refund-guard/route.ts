@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { runCron } from '@/server/lib/cron';
 import { expireStaleClaims, runRefundGuard } from '@/server/services/presale';
 
 // Daily cron (vercel.json: 0 21 UTC ≈ 08:00 Melbourne). Auth is the bearer
@@ -6,17 +6,8 @@ import { expireStaleClaims, runRefundGuard } from '@/server/services/presale';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
-  }
-
-  try {
-    const expired = await expireStaleClaims();
-    const guard = await runRefundGuard();
-    return NextResponse.json({ ok: true, expiredStaleClaims: expired, ...guard });
-  } catch (error) {
-    console.error('presale refund guard cron failed', error);
-    return NextResponse.json({ error: 'Cron run failed.' }, { status: 500 });
-  }
+  return runCron('presale-refund-guard', req, async () => {
+    const expiredStaleClaims = await expireStaleClaims();
+    return { expiredStaleClaims, ...(await runRefundGuard()) };
+  });
 }

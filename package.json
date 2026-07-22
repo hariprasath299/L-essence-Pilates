@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:money": "vitest run --config vitest.money.config.ts",
     "postinstall": "prisma generate",
     "seed": "tsx prisma/seed.ts",
     "stripe:setup": "tsx scripts/stripe-setup.ts",
     "copy:diff": "tsx scripts/copy-diff.ts",
-    "smoke:portal": "tsx scripts/portal-smoke.ts"
+    "smoke:portal": "tsx scripts/portal-smoke.ts",
+    "notes:encrypt": "tsx scripts/encrypt-health-notes.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.0.2",
