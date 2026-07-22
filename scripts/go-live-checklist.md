@@ -102,6 +102,19 @@ data is in it.
 - [ ] Confirm no dev seed logins survive:
       `pnpm tsx scripts/rotate-dev-users.ts` (safe to re-run; run it after *any*
       re-seed that touches production)
+- [ ] **Real owner account exists.** `pnpm tsx scripts/create-owner.ts <email> "<name>"`
+      creates or promotes one and prints a fresh password once. The studio's
+      owner must be able to receive a password reset — the seed
+      `owner@lessence.test` cannot, and its password was rotated to an
+      unrecorded random when this database started serving production
+- [ ] **Retire the six `@lessence.test` seed users** before opening, or accept
+      them in writing. They are dev artefacts sitting in the production
+      database: `owner`, `staff`, `member`, and the three instructors. The
+      instructor rows are linked to `Instructor` records and to class sessions,
+      so **do not delete them** — repoint each `Instructor.userId` at a real
+      person's account first, then remove the orphaned logins
+- [ ] Confirm the owner password is in a password manager, not a terminal
+      scrollback
 - [ ] Confirm health notes are sealed:
       `pnpm notes:encrypt` prints `OK: no plaintext notes remain`
 
