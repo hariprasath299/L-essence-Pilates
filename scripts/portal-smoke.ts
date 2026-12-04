@@ -39,7 +39,8 @@ function check(label: string, ok: boolean, detail = '') {
 
 async function main() {
   const { db } = await import('../src/server/lib/db');
-  const { createSession } = await import('../src/server/lib/session');
+  const { hash } = await import('../src/server/lib/password');
+  const { randomBytes } = await import('node:crypto');
   const { grantCredits, getBalance } = await import('../src/server/services/credits');
 
   const cleanup = async () => {
@@ -85,14 +86,23 @@ async function main() {
         capacity: 12,
       },
     });
+    const password = randomBytes(24).toString('base64url'); // never printed
     const user = await db.user.create({
-      data: { name: 'Smoke Member', email: EMAIL, passwordHash: 'x', phone: '0400 000 000' },
+      data: { name: 'Smoke Member', email: EMAIL, passwordHash: await hash(password), phone: '0400 000 000' },
     });
     await db.$transaction(async (tx) => {
       await grantCredits(tx, user.id, 3, 'intro', new Date(Date.now() + 14 * 86_400_000));
     });
-    const { token } = await createSession(user.id);
-    const cookie = { Cookie: `session=${token}` };
+    // Sign in over HTTP rather than minting a session here: a deployed target
+    // has its own TOKEN_PEPPER, so a locally minted token would be a stranger's.
+    const signIn = await fetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: BASE },
+      body: JSON.stringify({ email: EMAIL, password }),
+    });
+    const session_ = signIn.headers.getSetCookie().find((c) => c.startsWith('session='));
+    if (!session_) throw new Error(`sign-in failed: ${signIn.status}`);
+    const cookie = { Cookie: session_.split(';')[0] };
     const post = (path: string, body?: unknown) =>
       fetch(`${BASE}${path}`, {
         method: 'POST',
