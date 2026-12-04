@@ -48,3 +48,6 @@ next-env.d.ts
 
 # committed env template is the one exception to .env*
 !.env.example
+
+# full-size hero footage; the compressed copy is public/hero.mp4
+/hero-source-4k.mp4

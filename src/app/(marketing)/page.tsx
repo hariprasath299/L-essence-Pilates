@@ -37,10 +37,9 @@ export default function HomePage() {
     <div className="pg-home">
       <HomeFx />
       <header className="masthead">
-        <ImageSlot
-          label="Hero video poster — a reformer carriage mid-glide"
-          placeholder="Poster frame — one slow movement, a carriage gliding on its rails. 8–12 s seamless loop; this frame is frame 1."
-        />
+        {/* Decorative loop: muted, no controls, paused by HomeFx under
+            prefers-reduced-motion. */}
+        <video src="/hero.mp4" poster="/hero-poster.jpg" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
         <div className="scrim" aria-hidden="true" />
         <SiteNav current="classes" overlay />
         <section className="hero wrap">
@@ -121,6 +120,7 @@ export default function HomePage() {
               <figure className="plate col-plate">
                 <ImageSlot
                   label="Foundation class"
+                  src="/photos/foundation.jpg"
                   placeholder="Photograph — a Foundation class, instructor at the footbar"
                 />
               </figure>
@@ -137,6 +137,7 @@ export default function HomePage() {
               <figure className="plate col-plate">
                 <ImageSlot
                   label="Reformer class"
+                  src="/photos/reformer.jpg"
                   placeholder="Photograph — the room mid-sequence, carriages in motion"
                 />
               </figure>
@@ -153,6 +154,7 @@ export default function HomePage() {
               <figure className="plate col-plate">
                 <ImageSlot
                   label="Strength class"
+                  src="/photos/strength.jpg"
                   placeholder="Photograph — loaded footwork on heavy springs"
                 />
               </figure>
@@ -193,6 +195,7 @@ export default function HomePage() {
           <figure className="split-figure plate">
             <ImageSlot
               label="Studio photograph"
+              src="/photos/studio-tall.jpg"
               placeholder="Studio photograph — the row of reformers in morning light"
             />
           </figure>
@@ -203,7 +206,7 @@ export default function HomePage() {
           <div className="cols">
             <div className="col">
               <figure className="plate col-plate portrait">
-                <ImageSlot label="Claire Duval" placeholder="Portrait — Claire Duval" />
+                <ImageSlot label="Claire Duval" src="/photos/claire.jpg" placeholder="Portrait — Claire Duval" />
               </figure>
               <h2>Claire Duval</h2>
               <p>
@@ -214,7 +217,7 @@ export default function HomePage() {
             </div>
             <div className="col">
               <figure className="plate col-plate portrait">
-                <ImageSlot label="Mia Okafor" placeholder="Portrait — Mia Okafor" />
+                <ImageSlot label="Mia Okafor" src="/photos/mia.jpg" placeholder="Portrait — Mia Okafor" />
               </figure>
               <h2>Mia Okafor</h2>
               <p>
@@ -225,7 +228,7 @@ export default function HomePage() {
             </div>
             <div className="col">
               <figure className="plate col-plate portrait">
-                <ImageSlot label="Tom Reyes" placeholder="Portrait — Tom Reyes" />
+                <ImageSlot label="Tom Reyes" src="/photos/tom.jpg" placeholder="Portrait — Tom Reyes" />
               </figure>
               <h2>Tom Reyes</h2>
               <p>

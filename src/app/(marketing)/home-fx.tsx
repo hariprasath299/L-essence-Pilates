@@ -189,6 +189,11 @@ export function HomeFx() {
       };
     });
 
+    // Reduced motion: hold the hero footage on its first frame.
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      scope.querySelector<HTMLVideoElement>('.masthead > video')?.pause();
+    });
+
     // Cormorant/Lora swap in late enough to move trigger positions.
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 

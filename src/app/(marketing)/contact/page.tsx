@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ImageSlot } from '@/components/image-slot';
 import { SiteNav } from '@/components/site-nav';
 
 // Ported verbatim from prototype/contact.html.
@@ -30,10 +29,14 @@ export default function ContactPage() {
         <hr className="rule" />
         <section className="contact">
           <figure className="plate">
-            <ImageSlot
-              label="Map of the studio location"
-              placeholder="Map — 214 High Street, corner of Mitchell Street, tram stop 31 marked"
-            />
+            {/* OpenStreetMap embed, marker on the High Street / Mitchell Street corner. */}
+            <div className="image-slot photo map">
+              <iframe
+                title="Map of the studio location"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=144.9947%2C-37.7748%2C145.0027%2C-37.7699&layer=mapnik&marker=-37.77235%2C144.99868"
+                referrerPolicy="no-referrer"
+              />
+            </div>
           </figure>
           <div>
             <div className="block">

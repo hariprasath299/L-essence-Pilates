@@ -33,6 +33,8 @@ export default function StudioPage() {
         <figure className="hero-plate plate">
           <ImageSlot
             label="The studio floor"
+            src="/photos/studio-wide.jpg"
+            sizes="(max-width: 1240px) 100vw, 1200px"
             placeholder="Wide photograph — the full row of reformers under the north windows"
           />
         </figure>
@@ -49,13 +51,14 @@ export default function StudioPage() {
             </p>
           </div>
           <figure className="plate">
-            <ImageSlot label="The room" placeholder="Photograph — the room, empty, morning light" />
+            <ImageSlot label="The room" src="/photos/studio-room.jpg" placeholder="Photograph — the room, empty, morning light" />
           </figure>
         </section>
         <section className="split rev">
           <figure className="plate">
             <ImageSlot
               label="A reformer in detail"
+              src="/photos/studio-kit.jpg"
               placeholder="Photograph — carriage, springs and footbar, close"
             />
           </figure>
@@ -83,6 +86,7 @@ export default function StudioPage() {
           <figure className="plate">
             <ImageSlot
               label="Teaching in progress"
+              src="/photos/studio-adjust.jpg"
               placeholder="Photograph — an instructor adjusting a client mid-exercise"
             />
           </figure>

@@ -35,6 +35,7 @@ export default function InstructorsPage() {
           <figure className="plate">
             <ImageSlot
               label="Claire Duval"
+              src="/photos/claire.jpg"
               placeholder="Portrait — Claire, at the footbar, not looking at camera"
             />
           </figure>
@@ -58,6 +59,7 @@ export default function InstructorsPage() {
           <figure className="plate">
             <ImageSlot
               label="Mia Okafor"
+              src="/photos/mia.jpg"
               placeholder="Portrait — Mia, mid-demonstration on the carriage"
             />
           </figure>
@@ -81,6 +83,7 @@ export default function InstructorsPage() {
           <figure className="plate">
             <ImageSlot
               label="Tom Reyes"
+              src="/photos/tom.jpg"
               placeholder="Portrait — Tom, setting springs between classes"
             />
           </figure>

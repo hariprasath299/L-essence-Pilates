@@ -61,6 +61,21 @@
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-text) 70%, transparent);
 }
+.image-slot.photo {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+.image-slot.photo img {
+  object-fit: cover;
+}
+.image-slot.map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 
 /* ————————————————— home (prototype/index.html) ————————————————— */
 
@@ -72,11 +87,13 @@
   min-height: 100svh;
   background: var(--color-neutral-900);
 }
-.pg-home .masthead > .image-slot {
+.pg-home .masthead > .image-slot,
+.pg-home .masthead > video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 .pg-home .masthead .scrim {
   position: absolute;
