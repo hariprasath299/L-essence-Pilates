@@ -130,7 +130,7 @@
 /* —— instructor —— */
 
 .pg-instructor {
-  background: var(--color-neutral-200);
+  background: var(--color-bg);
 }
 .pg-instructor .phone {
   max-width: 430px;

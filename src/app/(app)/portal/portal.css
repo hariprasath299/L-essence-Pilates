@@ -1,11 +1,12 @@
 /* Member portal — CSS ported from prototype/portal.html's <style> block,
-   scoped under .pg-portal. The phone column (~430px) rides on the neutral-200
-   ground exactly as the prototype sets it; the tab bar is rendered once as the
+   scoped under .pg-portal. The phone column (~430px) sits between two hairlines
+   on the page's own ground — the prototype put it on a darker neutral-200
+   band, dropped 2026-12-05 so every page shares one background; the tab bar is rendered once as the
    column's last child (the prototype repeats it per screen), which lands in
    the same place via the same margin-top:auto flex trick. */
 
 .pg-portal {
-  background: var(--color-neutral-200);
+  background: var(--color-bg);
   min-height: 100dvh;
 }
 .pg-portal .phone {
