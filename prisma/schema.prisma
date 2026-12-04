@@ -27,11 +27,9 @@ enum PlanCode {
   one
   two
   unlimited
-  founding_two
 }
 
 enum MembershipStatus {
-  pending_presale
   active
   frozen
   past_due
@@ -73,14 +71,6 @@ enum TokenPurpose {
   card_update
 }
 
-enum PresaleStatus {
-  pending_card
-  confirmed
-  missed_out
-  refunded
-  converted
-}
-
 model User {
   id               String   @id @default(cuid())
   name             String
@@ -99,7 +89,6 @@ model User {
   bookings           Booking[]
   waitlistEntries    WaitlistEntry[]
   healthNote         HealthNote?
-  presaleClaim       PresaleClaim?
   instructor         Instructor?
   healthNoteAccesses HealthNoteAccess[] @relation("HealthNoteAccessSubject")
   healthNoteReads    HealthNoteAccess[] @relation("HealthNoteAccessAccessor")
@@ -135,9 +124,8 @@ model ActionToken {
 model Plan {
   code             PlanCode @id
   name             String
-  weeklyPriceCents Int // 3200 | 5600 | 8900 | 4200
-  weeklyCredits    Int? // 1 | 2 | null (unlimited) | 2
-  founding         Boolean  @default(false)
+  weeklyPriceCents Int // 3200 | 5600 | 8900
+  weeklyCredits    Int? // 1 | 2 | null (unlimited)
   stripePriceId    String? // filled by scripts/stripe-setup.ts
 
   memberships Membership[]
@@ -149,8 +137,6 @@ model Membership {
   planCode             PlanCode
   status               MembershipStatus
   stripeSubscriptionId String?          @unique
-  stripeScheduleId     String?          @unique // founding members
-  founding             Boolean          @default(false)
   startedAt            DateTime?
   currentPeriodEnd     DateTime? // "renews …" in the portal
   cancelAt             DateTime?
@@ -298,18 +284,6 @@ model HealthNoteAccess {
   @@index([subjectUserId, at])
 }
 
-model PresaleClaim {
-  id                  String        @id @default(cuid())
-  userId              String        @unique
-  sequence            Int?          @unique // 1–100, assigned only on confirmation
-  status              PresaleStatus @default(pending_card)
-  stripeSetupIntentId String        @unique
-  createdAt           DateTime      @default(now())
-  confirmedAt         DateTime?
-
-  user User @relation(fields: [userId], references: [id])
-}
-
 // Stripe idempotency
 model WebhookEvent {
   id          String   @id // stripe event id
@@ -317,7 +291,7 @@ model WebhookEvent {
   processedAt DateTime @default(now())
 }
 
-// e.g. studio_opened_at
+// key/value settings
 model AppSetting {
   key   String @id
   value String

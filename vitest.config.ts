@@ -6,8 +6,11 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     // the integration suites share one database and several assert on global
-    // counts (seed rows, presale sequences) — files must not interleave
+    // counts (seed rows) — files must not interleave
     fileParallelism: false,
+    // these are integration tests over the network to Neon, not unit tests:
+    // the 5s default fails healthy tests from anywhere far from Sydney
+    testTimeout: 30_000,
     coverage: {
       provider: 'v8',
       include: ['src/server/**'],

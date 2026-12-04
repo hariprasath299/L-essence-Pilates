@@ -2,9 +2,8 @@ import { DateTime } from 'luxon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/site-nav';
-import { MEL } from '@/server/lib/time';
+import { MEL, openingDayUtc } from '@/server/lib/time';
 import { listSessions } from '@/server/services/booking';
-import { openingDayUtc } from '@/server/services/presale';
 import { TimetableView } from './timetable-view';
 
 // Ported verbatim from prototype/timetable.html; the prototype's hardcoded

@@ -9,6 +9,11 @@ function toDateTime(dt: DateInput): DateTime {
   return dt instanceof DateTime ? dt : DateTime.fromJSDate(dt);
 }
 
+/** Opening day: Mon 5 Oct 2026, midnight Melbourne. */
+export function openingDayUtc(): Date {
+  return DateTime.fromISO('2026-10-05T00:00:00', { zone: MEL }).toUTC().toJSDate();
+}
+
 /** The same instant, expressed in Melbourne. */
 export function toMelbourne(dt: DateInput): DateTime {
   return toDateTime(dt).setZone(MEL);

@@ -1,7 +1,7 @@
 # Go-live checklist — L'Essence Pilates
 
-Written for Phase 8 task 5. The studio opens **Monday 5 October 2026**; founding
-subscriptions start that morning (00:00 Melbourne = `2026-10-04T13:00Z`).
+Written for Phase 8 task 5. The studio opens **Monday 5 October 2026**
+(00:00 Melbourne = `2026-10-04T13:00Z`).
 
 Work top to bottom. Every box says who owns it and how to prove it is done —
 "looks right" is not a verification. Anything marked **money** changes what
@@ -43,13 +43,10 @@ log. A personal Gmail address can never be a verified sender.
 - [ ] Verify `lessence.com.au` in Resend (SPF + DKIM records)
 - [ ] `EMAIL_FROM="L'Essence Pilates <hello@lessence.com.au>"` in production env
 - [ ] `RESEND_API_KEY` set in production (a live key, not the test one)
-- [ ] Send a real test of **each** of the seven templates and read them on a
+- [ ] Send a real test of **each** of the four templates and read them on a
       phone. In order of how much it matters if one is broken:
-  - [ ] `Founding member #N of 100` — presale confirmation **money**
   - [ ] `Your weekly payment didn't go through` — dunning, carries the one-tap
         card-update link **money**
-  - [ ] `We didn't open on time — your refund is on its way` **money**
-  - [ ] `The hundredth membership sold first` — presale missed out
   - [ ] `A place opened up — you're in` — waitlist promoted
   - [ ] `Your place came up — we couldn't book you` — waitlist skipped
   - [ ] `Reset your password`
@@ -63,7 +60,7 @@ chat** — they go straight into Vercel env.
 
 - [ ] Client's Stripe AU account verified and able to accept charges
 - [ ] `pnpm stripe:setup` re-run against **live** keys — it is idempotent, but
-      it mints new price ids. The 4 recurring prices land on `Plan.stripePriceId`
+      it mints new price ids. The 3 recurring prices land on `Plan.stripePriceId`
       in the database; the 4 one-off ids are written into
       `src/server/lib/stripe-prices.ts` and must be committed and deployed
 - [ ] `STRIPE_SECRET_KEY` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (live) in
@@ -73,9 +70,9 @@ chat** — they go straight into Vercel env.
       **exact** URL `https://lessence.com.au/api/webhooks/stripe`.
       Re-running rotates the signing secret — push the new
       `STRIPE_WEBHOOK_SECRET` to Vercel and redeploy, in that order
-- [ ] Confirm all **7** event types are enabled on the endpoint:
+- [ ] Confirm all **6** event types are enabled on the endpoint:
       `setup_intent.succeeded`, `invoice.paid`, `invoice.payment_failed`,
-      `customer.subscription.{created,updated,deleted}`,
+      `customer.subscription.{updated,deleted}`,
       `payment_intent.succeeded`
 - [ ] **Smart retries: exactly ONE retry, 3 days after failure.**
       Dashboard → Settings → Billing → Automations. The dunning email promises
@@ -97,8 +94,14 @@ data is in it.
 - [ ] Confirm the point-in-time-restore window on the production branch and
       write the number down here: `________`
 - [ ] `pnpm prisma migrate deploy` against production, then confirm
-      `_prisma_migrations` lists all three migrations (`init`,
-      `phase5_ledger_seq_freeze_year`, `phase8_rate_limit`)
+      `_prisma_migrations` lists all four migrations (`init`,
+      `phase5_ledger_seq_freeze_year`, `phase8_rate_limit`, `remove_presale`)
+- [ ] **`remove_presale` is destructive and order-sensitive.** It drops the
+      `PresaleClaim` table, the founding plan row and two `Membership` columns.
+      Code deployed before 2026-12-05 still selects those columns, so apply it
+      in the same sitting as the deploy that removes `/presale` — never ahead
+      of it, because local development and production share this database.
+      It refuses to run if any membership is still on the founding plan
 - [ ] Confirm no dev seed logins survive:
       `pnpm tsx scripts/rotate-dev-users.ts` (safe to re-run; run it after *any*
       re-seed that touches production)
@@ -127,7 +130,6 @@ data is in it.
 - [ ] Deploy phases 6–8 so the cron exists at all
 - [ ] After the first Sunday, confirm in Vercel logs that each cron fired and
       returned its JSON summary. Filter on `"channel":"cron"`:
-  - [ ] `presale-refund-guard` — daily 21:00 UTC (08:00 Melbourne)
   - [ ] `credit-expiry` — daily 14:00 UTC (~midnight Melbourne)
   - [ ] `timetable-extend` — Sundays 15:00 UTC
 - [ ] Verify each rejects a wrong secret in production:
@@ -136,16 +138,8 @@ data is in it.
 
 ## 6. Opening morning — Monday 5 October 2026
 
-Do these in order, early. The refund guard runs at 08:00.
+Do these in order, early.
 
-- [ ] **Run `pnpm tsx scripts/mark-open.ts` against production.** This writes
-      `studio_opened_at` and is the single thing that stands the 1 November
-      refund guard down. If it is not run, the guard will eventually refund
-      every founding member automatically **money**
-- [ ] Confirm it printed a timestamp, and that today's refund-guard run reports
-      no refunds
-- [ ] Confirm founding subscriptions activated: each schedule moved from
-      `not_started` to its first phase, and `Membership.status` is `active`
 - [ ] Confirm the first `invoice.paid` events granted credits — one ledger row
       per member, `balanceAfter` matching their plan's weekly allowance
 - [ ] Watch the webhook log for the morning. Filter `"channel":"webhook"` and
@@ -155,13 +149,12 @@ Do these in order, early. The refund guard runs at 08:00.
 
 **Pause the crons.** Remove the `crons` array from `vercel.json` and redeploy,
 or unset `CRON_SECRET` in production — every cron fails closed without it, which
-is the faster of the two and needs no deploy. Both stop the refund guard.
+is the faster of the two and needs no deploy.
 
-**Refund a founding member by hand.** In the Stripe Dashboard: cancel their
-subscription schedule first (otherwise it re-bills), then refund the paid
-invoice. Then in the database set their `Membership.status` to `cancelled` and
-their `PresaleClaim.status` to `refunded`. Credits already granted stay in the
-ledger by design — the ledger is append-only, so correct it with an adjustment
+**Refund a member by hand.** In the Stripe Dashboard: cancel their
+subscription first (otherwise it re-bills), then refund the paid invoice. Then
+in the database set their `Membership.status` to `cancelled`. Credits already
+granted stay in the ledger by design — the ledger is append-only, so correct it with an adjustment
 row through the credits service, never by editing history.
 
 **Roll back the app.** Vercel → Deployments → the last known-good build →
@@ -177,7 +170,6 @@ each is done for real.
 
 | Item | Test mode | Live |
 |---|---|---|
-| Presale claim → founding member → webhook delivered | ✅ `scripts/presale-smoke.ts` (2026-07-19, deployed URL) | ☐ |
 | Membership checkout → grant → freeze → cancel → dunning | ✅ `scripts/billing-smoke.ts` (2026-07-19) | ☐ |
 | Book → cancel → refund → waitlist promotion | ✅ `scripts/booking-smoke.ts` (2026-07-20) | ☐ |
 | Portal: book, cancel, ledger, 12h boundary | ✅ `scripts/portal-smoke.ts` (2026-07-20) | ☐ |

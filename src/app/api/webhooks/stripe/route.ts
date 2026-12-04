@@ -7,11 +7,9 @@ import {
   handleCardUpdateSetupSucceeded,
   handleInvoicePaid,
   handleInvoicePaymentFailed,
-  handleSubscriptionCreated,
   handleSubscriptionDeleted,
   handleSubscriptionUpdated,
 } from '@/server/services/billing';
-import { confirmClaim } from '@/server/services/presale';
 import { fulfillPurchase } from '@/server/services/purchases';
 
 // Stripe is the only caller; auth is the signature over the raw body. State
@@ -57,11 +55,9 @@ export async function POST(req: Request) {
     switch (event.type) {
       case 'setup_intent.succeeded': {
         const intent = event.data.object as Stripe.SetupIntent;
-        if (intent.metadata?.purpose === 'card_update') {
-          await handleCardUpdateSetupSucceeded(intent);
-        } else {
-          await confirmClaim(intent.id);
-        }
+        // the only SetupIntents this app creates are card updates; the
+        // handler ignores any other
+        await handleCardUpdateSetupSucceeded(intent);
         break;
       }
       case 'invoice.paid':
@@ -69,9 +65,6 @@ export async function POST(req: Request) {
         break;
       case 'invoice.payment_failed':
         await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
-        break;
-      case 'customer.subscription.created':
-        await handleSubscriptionCreated(event.data.object as Stripe.Subscription);
         break;
       case 'customer.subscription.updated':
         await handleSubscriptionUpdated(event.data.object as Stripe.Subscription);

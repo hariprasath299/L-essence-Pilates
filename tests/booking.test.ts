@@ -116,9 +116,10 @@ describe.skipIf(!hasDb)('booking engine (integration — requires DATABASE_URL)'
       const { getBalance } = await import('../src/server/services/credits');
 
       const session = await sessionAtDay(2);
-      const users = await Promise.all(
-        Array.from({ length: 20 }, (_, i) => makeUser(`race-${i}`, { credits: 1 })),
-      );
+      // fixtures one at a time: the race under test is book(), and twenty
+      // parallel setups only race each other for database connections
+      const users: Awaited<ReturnType<typeof makeUser>>[] = [];
+      for (let i = 0; i < 20; i++) users.push(await makeUser(`race-${i}`, { credits: 1 }));
 
       const results = await Promise.allSettled(users.map((u) => book(u.id, session.id)));
       const won = results.filter((r) => r.status === 'fulfilled');
@@ -343,9 +344,13 @@ describe.skipIf(!hasDb)('booking engine (integration — requires DATABASE_URL)'
       // horizon entirely before opening day → no rows, no writes
       expect(await extendTimetable(new Date('2026-01-01T00:00:00Z'))).toBe(0);
 
-      // today's horizon lands inside the seeded 12 weeks → pure no-op
+      // opening day's horizon is exactly the seeded 12 weeks → pure no-op.
+      // Pinned rather than `new Date()`: on the real clock this stopped being
+      // true once opening day passed, and the call then wrote real sessions
+      // into whichever database the suite was pointed at.
+      const openingDay = new Date('2026-10-05T02:00:00Z'); // 13:00 Melbourne
       const before = await db.classSession.count();
-      expect(await extendTimetable()).toBe(0);
+      expect(await extendTimetable(openingDay)).toBe(0);
       expect(await db.classSession.count()).toBe(before);
     },
     60_000,

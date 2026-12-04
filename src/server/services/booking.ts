@@ -4,11 +4,10 @@ import { BookingStatus, LedgerReason, MembershipStatus } from '../../generated/p
 import { db } from '../lib/db';
 import { sendEmail, waitlistPromotedEmail, waitlistSkippedEmail } from '../lib/email';
 import { HttpError } from '../lib/errors';
-import { toMelbourne } from '../lib/time';
+import { openingDayUtc, toMelbourne } from '../lib/time';
 import { withSerializableRetry } from '../lib/tx';
 import { InsufficientCredits, refundCredit, spendCredit } from './credits';
 import { generateSessions } from './timetable';
-import { openingDayUtc } from './presale';
 
 // The booking engine (phases/PHASE-6-booking-engine.md). Every mutation runs
 // in one Serializable transaction that locks the ClassSession row (capacity

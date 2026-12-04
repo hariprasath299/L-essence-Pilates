@@ -20,11 +20,10 @@ type CatalogueEntry = {
 };
 
 const CATALOGUE: CatalogueEntry[] = [
-  // Recurring weekly memberships (MASTER-PROMPT §4; founding presale variant)
+  // Recurring weekly memberships (MASTER-PROMPT §4)
   { lookupKey: 'one', productId: 'plan_one', productName: 'One a week', unitAmountCents: 3200, recurring: { interval: 'week' }, planCode: PlanCode.one },
   { lookupKey: 'two', productId: 'plan_two', productName: 'Two a week', unitAmountCents: 5600, recurring: { interval: 'week' }, planCode: PlanCode.two },
   { lookupKey: 'unlimited', productId: 'plan_unlimited', productName: 'Unlimited', unitAmountCents: 8900, recurring: { interval: 'week' }, planCode: PlanCode.unlimited },
-  { lookupKey: 'founding_two', productId: 'plan_founding_two', productName: 'Two a week — founding', unitAmountCents: 4200, recurring: { interval: 'week' }, planCode: PlanCode.founding_two },
   // One-off purchases (packs, casual, intro — used from Phase 5)
   { lookupKey: 'casual', productId: 'oneoff_casual', productName: 'Casual class', unitAmountCents: 3800 },
   { lookupKey: 'pack_5', productId: 'oneoff_pack_5', productName: '5-class pack', unitAmountCents: 17500 },

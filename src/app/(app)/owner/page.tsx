@@ -61,10 +61,6 @@ export default async function OwnerPage() {
               Unspent credits — classes you owe and have already banked cash for.
             </p>
           </div>
-          <div className="num">
-            <h2>{m.foundingMembers}</h2>
-            <p className="lbl">Founding members</p>
-          </div>
         </section>
         <hr className="rule" />
         <p className="period" style={{ display: 'block', padding: 'var(--leading) 0' }}>

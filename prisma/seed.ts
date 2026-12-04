@@ -19,23 +19,14 @@ const PLANS: {
   name: string;
   weeklyPriceCents: number;
   weeklyCredits: number | null;
-  founding: boolean;
 }[] = [
-  { code: PlanCode.one, name: 'One a week', weeklyPriceCents: 3200, weeklyCredits: 1, founding: false },
-  { code: PlanCode.two, name: 'Two a week', weeklyPriceCents: 5600, weeklyCredits: 2, founding: false },
+  { code: PlanCode.one, name: 'One a week', weeklyPriceCents: 3200, weeklyCredits: 1 },
+  { code: PlanCode.two, name: 'Two a week', weeklyPriceCents: 5600, weeklyCredits: 2 },
   {
     code: PlanCode.unlimited,
     name: 'Unlimited',
     weeklyPriceCents: 8900,
     weeklyCredits: null,
-    founding: false,
-  },
-  {
-    code: PlanCode.founding_two,
-    name: 'Founding membership',
-    weeklyPriceCents: 4200,
-    weeklyCredits: 2,
-    founding: true,
   },
 ];
 
@@ -130,7 +121,8 @@ export async function seed() {
   return {
     classTypes: await db.classType.count(),
     instructors: await db.instructor.count(),
-    plans: await db.plan.count(),
+    // the plans this seed owns, so the figure holds whatever else the table carries
+    plans: await db.plan.count({ where: { code: { in: PLANS.map((p) => p.code) } } }),
     sessions: await db.classSession.count(),
   };
 }

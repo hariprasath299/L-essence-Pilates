@@ -26,7 +26,7 @@ describe.skipIf(!hasDb)('seed (integration — requires DATABASE_URL)', () => {
       expect(second).toEqual(first);
       expect(first.classTypes).toBe(3);
       expect(first.instructors).toBe(3);
-      expect(first.plans).toBe(4);
+      expect(first.plans).toBe(3);
       expect(first.sessions).toBeGreaterThanOrEqual(408);
     },
     180_000,

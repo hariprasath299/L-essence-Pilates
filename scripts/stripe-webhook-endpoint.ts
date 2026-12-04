@@ -28,12 +28,11 @@ async function main(): Promise<void> {
       'setup_intent.succeeded',
       'invoice.paid',
       'invoice.payment_failed',
-      'customer.subscription.created',
       'customer.subscription.updated',
       'customer.subscription.deleted',
       'payment_intent.succeeded',
     ],
-    description: "L'Essence — presale + billing webhooks",
+    description: "L'Essence — billing webhooks",
   });
   console.error(`created ${endpoint.id} for ${url}`);
   if (!endpoint.secret) throw new Error('Stripe returned no signing secret');

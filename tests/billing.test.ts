@@ -20,7 +20,6 @@ const hasDb = Boolean(process.env.DATABASE_URL);
 const stripeMock = {
   customers: { create: vi.fn(), update: vi.fn() },
   subscriptions: { create: vi.fn(), retrieve: vi.fn(), update: vi.fn(), list: vi.fn(), cancel: vi.fn() },
-  subscriptionSchedules: { retrieve: vi.fn(), cancel: vi.fn(), release: vi.fn() },
   setupIntents: { create: vi.fn() },
   paymentIntents: { create: vi.fn() },
 };
@@ -39,7 +38,6 @@ const unix = (ms: number) => Math.floor(ms / 1000);
 const fakeSub = (over: Record<string, unknown> = {}) =>
   ({
     id: 'sub_default',
-    schedule: null,
     metadata: {},
     status: 'active',
     cancel_at: null,
@@ -67,7 +65,6 @@ describe.skipIf(!hasDb)('billing (integration — requires DATABASE_URL)', () =>
     await db.creditLedger.deleteMany({ where: { userId: { in: ids } } });
     await db.creditGrant.deleteMany({ where: { userId: { in: ids } } });
     await db.actionToken.deleteMany({ where: { userId: { in: ids } } });
-    await db.presaleClaim.deleteMany({ where: { userId: { in: ids } } });
     await db.membership.deleteMany({ where: { userId: { in: ids } } });
     await db.user.deleteMany({ where: { id: { in: ids } } });
   };
@@ -186,51 +183,6 @@ describe.skipIf(!hasDb)('billing (integration — requires DATABASE_URL)', () =>
       expect(await getBalance(user.id)).toBe(0);
       const membership = await db.membership.findUniqueOrThrow({ where: { userId: user.id } });
       expect(membership.status).toBe('frozen');
-    },
-    120_000,
-  );
-
-  // —— presale conversion ——
-
-  it(
-    'subscription.created born from a founding schedule attaches the subscription and converts the claim',
-    async () => {
-      const { db } = await import('../src/server/lib/db');
-      const { handleSubscriptionCreated } = await import('../src/server/services/billing');
-
-      const user = await makeUser('convert');
-      const scheduleId = `sch_${user.id}`;
-      await db.membership.create({
-        data: {
-          userId: user.id,
-          planCode: 'founding_two',
-          status: 'pending_presale',
-          founding: true,
-          stripeScheduleId: scheduleId,
-        },
-      });
-      // sequence left null so the presale suite's global sequence assertions
-      // can never see a foreign number, even from an interrupted run
-      await db.presaleClaim.create({
-        data: {
-          userId: user.id,
-          stripeSetupIntentId: `seti_conv_${user.id}`,
-          status: 'confirmed',
-          confirmedAt: new Date(),
-        },
-      });
-
-      const sub = fakeSub({ id: `sub_conv_${user.id}`, schedule: scheduleId });
-      await handleSubscriptionCreated(sub);
-      await handleSubscriptionCreated(sub); // redelivery — no change
-
-      const membership = await db.membership.findUniqueOrThrow({ where: { userId: user.id } });
-      expect(membership.status).toBe('active');
-      expect(membership.stripeSubscriptionId).toBe(`sub_conv_${user.id}`);
-      const claim = await db.presaleClaim.findUniqueOrThrow({ where: { userId: user.id } });
-      expect(claim.status).toBe('converted');
-
-      await db.presaleClaim.delete({ where: { userId: user.id } });
     },
     120_000,
   );
@@ -471,7 +423,7 @@ describe.skipIf(!hasDb)('billing (integration — requires DATABASE_URL)', () =>
   // —— cancel ——
 
   it(
-    'cancel sets cancel_at_period_end and records cancelAt; a pre-opening founding member cancels the schedule instead',
+    'cancel sets cancel_at_period_end and records cancelAt',
     async () => {
       const { db } = await import('../src/server/lib/db');
       const { cancelMembership } = await import('../src/server/services/billing');
@@ -492,26 +444,6 @@ describe.skipIf(!hasDb)('billing (integration — requires DATABASE_URL)', () =>
       const m = await db.membership.findUniqueOrThrow({ where: { userId: user.id } });
       expect(m.cancelAt?.getTime()).toBe(cancelAtUnix * 1000);
       expect(m.status).toBe('active'); // stays active until the deletion webhook
-
-      // founding member before opening day: schedule only, no subscription
-      const founder = await makeUser('cancel-founder');
-      await db.membership.create({
-        data: {
-          userId: founder.id,
-          planCode: 'founding_two',
-          status: 'pending_presale',
-          founding: true,
-          stripeScheduleId: `sch_cxl_${founder.id}`,
-        },
-      });
-      stripeMock.subscriptionSchedules.retrieve.mockResolvedValue({
-        id: `sch_cxl_${founder.id}`,
-        status: 'not_started',
-      });
-      await cancelMembership(founder.id);
-      expect(stripeMock.subscriptionSchedules.cancel).toHaveBeenCalledWith(`sch_cxl_${founder.id}`);
-      const fm = await db.membership.findUniqueOrThrow({ where: { userId: founder.id } });
-      expect(fm.status).toBe('cancelled');
     },
     120_000,
   );

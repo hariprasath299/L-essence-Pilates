@@ -22,7 +22,6 @@ export const LIMITS = {
   // money paths: room for a fumbled checkout, not for minting PaymentIntents
   // in bulk
   purchase: { burst: 10, perMinute: 10 },
-  presale: { burst: 10, perMinute: 10 },
 } satisfies Record<string, Limit>;
 
 /**

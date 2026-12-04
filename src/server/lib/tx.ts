@@ -1,8 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { db } from './db';
 
-// Serializable transactions with conflict retry, shared by the booking engine
-// (presale.ts predates this and carries its own copy of the same logic).
+// Serializable transactions with conflict retry, shared by the booking engine.
 // Serialization failures arrive as Prisma P2034 through the classic engine and
 // as DriverAdapterError{ cause.kind: 'TransactionWriteConflict' } through the
 // pg driver adapter this app runs on; deadlocks (40P01) are retryable the same

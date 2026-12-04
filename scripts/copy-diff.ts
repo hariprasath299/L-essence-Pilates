@@ -35,6 +35,14 @@ type PageCheck = { prototype: string; route: string; allow: Allow[] };
 const LATER_STEP =
   'checkout step 2 — an anonymous GET renders step 1 only (src/app/(marketing)/checkout/checkout-flow.tsx)';
 
+// Applies to every page: prototype strings the product no longer carries.
+const EVERYWHERE: Allow[] = [
+  {
+    text: 'Presale',
+    why: 'nav link to the founding presale, removed from the product 2026-12-05 (PROJECT-STATE.md decision log)',
+  },
+];
+
 const PAGES: PageCheck[] = [
   { prototype: 'index.html', route: '/', allow: [] },
   {
@@ -54,16 +62,6 @@ const PAGES: PageCheck[] = [
   { prototype: 'faq.html', route: '/faq', allow: [] },
   { prototype: 'contact.html', route: '/contact', allow: [] },
   { prototype: 'legal.html', route: '/legal', allow: [] },
-  {
-    prototype: 'presale.html',
-    route: '/presale',
-    allow: [
-      {
-        text: "Founding membership #64 of 100. Billing starts 5 October · $42/week · cancel any time from your account, effective end of the paid week · full refund if we don't open by 1 November.",
-        why: 'the prototype hardcodes #64; the page renders the live sequence number into the same sentence (presale-flow.tsx)',
-      },
-    ],
-  },
   {
     prototype: 'signup.html',
     route: '/signup',
@@ -201,7 +199,7 @@ async function main() {
     }
 
     const haystack = fullText(renderedHtml);
-    const allowMap = new Map(page.allow.map((a) => [a.text, a.why]));
+    const allowMap = new Map([...EVERYWHERE, ...page.allow].map((a) => [a.text, a.why]));
     const missing: string[] = [];
 
     for (const phrase of new Set(textNodes(prototypeHtml).filter(isMeaningful))) {

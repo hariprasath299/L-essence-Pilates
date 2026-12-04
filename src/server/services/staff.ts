@@ -110,7 +110,6 @@ export type OwnerMetrics = {
   classesRun: number;
   noShows: number;
   outstandingCredits: number;
-  foundingMembers: number;
 };
 
 /**
@@ -127,7 +126,7 @@ export async function ownerMetrics(now: Date = new Date()): Promise<OwnerMetrics
       ? `Week of ${weekStart.toFormat('d')}–${weekEnd.toFormat('d LLL yyyy')}`
       : `Week of ${weekStart.toFormat('d LLL')}–${weekEnd.toFormat('d LLL yyyy')}`;
 
-  const [memberships, ran, grants, foundingMembers] = await Promise.all([
+  const [memberships, ran, grants] = await Promise.all([
     // MRR is the sum of what active memberships bill weekly. Frozen members
     // are not billed while paused, so they are not in it.
     db.membership.findMany({
@@ -148,9 +147,6 @@ export async function ownerMetrics(now: Date = new Date()): Promise<OwnerMetrics
         OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       },
     }),
-    db.membership.count({
-      where: { founding: true, status: { not: MembershipStatus.cancelled } },
-    }),
   ]);
 
   const seats = ran.reduce((sum, s) => sum + s.capacity, 0);
@@ -168,6 +164,5 @@ export async function ownerMetrics(now: Date = new Date()): Promise<OwnerMetrics
     classesRun: ran.length,
     noShows,
     outstandingCredits: grants._sum.remaining ?? 0,
-    foundingMembers,
   };
 }

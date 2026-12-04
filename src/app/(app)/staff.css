@@ -267,7 +267,7 @@
 }
 .pg-owner .nums {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--leading);
   padding: calc(1.5 * var(--leading)) 0;
 }

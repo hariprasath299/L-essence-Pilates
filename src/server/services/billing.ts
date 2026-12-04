@@ -5,7 +5,6 @@ import {
   LedgerReason,
   MembershipStatus,
   PlanCode,
-  PresaleStatus,
   TokenPurpose,
 } from '../../generated/prisma/enums';
 import { db } from '../lib/db';
@@ -76,9 +75,6 @@ export async function startMembershipCheckout(
   if (!user) throw new HttpError(401, 'Sign in to continue.');
 
   const current = user.membership?.status;
-  if (current === MembershipStatus.pending_presale) {
-    throw new HttpError(409, 'Your founding membership starts on Monday 5 October.');
-  }
   if (
     current === MembershipStatus.active ||
     current === MembershipStatus.frozen ||
@@ -139,9 +135,9 @@ function subscriptionIdOfInvoice(invoice: Stripe.Invoice): string | null {
 
 /**
  * invoice.paid — the only place weekly credits are granted. Resolves the
- * membership by subscription id; first invoices fall back to the schedule id
- * (presale conversion racing this event) or the subscription's metadata
- * (fresh checkout — this is where the membership row is created). The grant
+ * membership by subscription id; first invoices fall back to the
+ * subscription's metadata (fresh checkout — this is where the membership row
+ * is created). The grant
  * is keyed to the invoice id in the ledger note, so a redelivered or
  * partially-failed event can never grant twice.
  */
@@ -152,34 +148,26 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice): Promise<void> 
   const sub = await stripe().subscriptions.retrieve(subId);
   let membership = await db.membership.findUnique({ where: { stripeSubscriptionId: subId } });
 
-  if (!membership) {
-    const scheduleId = typeof sub.schedule === 'string' ? sub.schedule : sub.schedule?.id;
-    if (scheduleId) {
-      // founding subscription whose invoice.paid arrived before our
-      // customer.subscription.created handling — attach it the same way
-      await attachScheduleSubscription(scheduleId, sub);
-      membership = await db.membership.findUnique({ where: { stripeSubscriptionId: subId } });
-    } else if (sub.metadata.userId && sub.metadata.planCode) {
-      membership = await db.membership.upsert({
-        where: { userId: sub.metadata.userId },
-        create: {
-          userId: sub.metadata.userId,
-          planCode: sub.metadata.planCode as PlanCode,
-          status: MembershipStatus.active,
-          stripeSubscriptionId: subId,
-          startedAt: new Date(),
-        },
-        // a returning member: the cancelled row is revived on the new plan
-        update: {
-          planCode: sub.metadata.planCode as PlanCode,
-          status: MembershipStatus.active,
-          stripeSubscriptionId: subId,
-          startedAt: new Date(),
-          cancelAt: null,
-          frozenUntil: null,
-        },
-      });
-    }
+  if (!membership && sub.metadata.userId && sub.metadata.planCode) {
+    membership = await db.membership.upsert({
+      where: { userId: sub.metadata.userId },
+      create: {
+        userId: sub.metadata.userId,
+        planCode: sub.metadata.planCode as PlanCode,
+        status: MembershipStatus.active,
+        stripeSubscriptionId: subId,
+        startedAt: new Date(),
+      },
+      // a returning member: the cancelled row is revived on the new plan
+      update: {
+        planCode: sub.metadata.planCode as PlanCode,
+        status: MembershipStatus.active,
+        stripeSubscriptionId: subId,
+        startedAt: new Date(),
+        cancelAt: null,
+        frozenUntil: null,
+      },
+    });
   }
   if (!membership) {
     console.log(`billing: invoice ${invoice.id} paid for unknown subscription ${subId}, ignoring`);
@@ -217,41 +205,6 @@ export async function handleInvoicePaid(invoice: Stripe.Invoice): Promise<void> 
       },
     });
   });
-}
-
-/** Attach a schedule-born subscription to its pending_presale membership. */
-async function attachScheduleSubscription(
-  scheduleId: string,
-  sub: Stripe.Subscription,
-): Promise<void> {
-  const membership = await db.membership.findUnique({ where: { stripeScheduleId: scheduleId } });
-  if (!membership || membership.stripeSubscriptionId === sub.id) return;
-
-  await db.membership.update({
-    where: { id: membership.id },
-    data: {
-      stripeSubscriptionId: sub.id,
-      status: MembershipStatus.active,
-      startedAt: membership.startedAt ?? new Date(),
-      currentPeriodEnd: periodEndFromSub(sub),
-    },
-  });
-  await db.presaleClaim.updateMany({
-    where: { userId: membership.userId, status: PresaleStatus.confirmed },
-    data: { status: PresaleStatus.converted },
-  });
-}
-
-/**
- * customer.subscription.created — only interesting when the subscription was
- * born from a founding member's schedule on opening day: attach it to the
- * pending_presale membership and mark the claim converted. (This is the 5 Oct
- * presale conversion; ordinary checkouts are handled on invoice.paid.)
- */
-export async function handleSubscriptionCreated(sub: Stripe.Subscription): Promise<void> {
-  const scheduleId = typeof sub.schedule === 'string' ? sub.schedule : sub.schedule?.id;
-  if (!scheduleId) return;
-  await attachScheduleSubscription(scheduleId, sub);
 }
 
 /** customer.subscription.updated — sync status, period end, cancelAt. */
@@ -484,8 +437,6 @@ export async function resumeMembership(userId: string): Promise<void> {
  * Cancel: effective end of the paid week (cancel_at_period_end), no exit fee.
  * Credits and history are never deleted — returning members keep both. The
  * deletion webhook flips the status to cancelled when the period lapses.
- * Founding members before opening day have only a schedule — cancelling it
- * simply never starts the subscription.
  */
 export async function cancelMembership(userId: string): Promise<{ cancelAt: Date | null }> {
   const membership = await db.membership.findUnique({ where: { userId } });
@@ -494,12 +445,7 @@ export async function cancelMembership(userId: string): Promise<{ cancelAt: Date
   }
 
   if (!membership.stripeSubscriptionId) {
-    if (membership.stripeScheduleId) {
-      const schedule = await stripe().subscriptionSchedules.retrieve(membership.stripeScheduleId);
-      if (schedule.status === 'not_started' || schedule.status === 'active') {
-        await stripe().subscriptionSchedules.cancel(schedule.id);
-      }
-    }
+    // no Stripe subscription behind the row — nothing to wind down there
     await db.membership.update({
       where: { id: membership.id },
       data: { status: MembershipStatus.cancelled, cancelAt: new Date() },
@@ -507,14 +453,6 @@ export async function cancelMembership(userId: string): Promise<{ cancelAt: Date
     return { cancelAt: new Date() };
   }
 
-  // a subscription still governed by a schedule (founding year) must be
-  // released from it before cancel_at_period_end can be set
-  if (membership.stripeScheduleId) {
-    const schedule = await stripe().subscriptionSchedules.retrieve(membership.stripeScheduleId);
-    if (schedule.status === 'active') {
-      await stripe().subscriptionSchedules.release(schedule.id);
-    }
-  }
   const sub = await stripe().subscriptions.update(membership.stripeSubscriptionId, {
     cancel_at_period_end: true,
   });

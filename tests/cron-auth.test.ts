@@ -16,10 +16,7 @@ const SECRET = 'cron-secret-under-test';
 
 // the work behind each cron, mocked: reaching any of these is the failure
 const extendTimetable = vi.fn();
-const expireStaleClaims = vi.fn();
-const runRefundGuard = vi.fn();
 vi.mock('@/server/services/booking', () => ({ extendTimetable }));
-vi.mock('@/server/services/presale', () => ({ expireStaleClaims, runRefundGuard }));
 vi.mock('@/server/services/credits', () => ({ expireCredits: vi.fn() }));
 vi.mock('@/server/lib/db', () => ({
   db: { creditGrant: { findMany: vi.fn() }, $transaction: vi.fn() },
@@ -28,7 +25,6 @@ vi.mock('@/server/lib/rate-limit', () => ({ sweepRateLimits: vi.fn() }));
 
 const ROUTES = [
   { job: 'credit-expiry', path: '../src/app/api/cron/credit-expiry/route' },
-  { job: 'presale-refund-guard', path: '../src/app/api/cron/presale-refund-guard/route' },
   { job: 'timetable-extend', path: '../src/app/api/cron/timetable-extend/route' },
 ] as const;
 
@@ -40,9 +36,7 @@ const call = async (path: string, headers: HeadersInit = {}) => {
 const original = process.env.CRON_SECRET;
 beforeEach(() => {
   process.env.CRON_SECRET = SECRET;
-  for (const mock of [extendTimetable, expireStaleClaims, runRefundGuard]) {
-    mock.mockReset().mockResolvedValue(0);
-  }
+  extendTimetable.mockReset().mockResolvedValue(0);
 });
 afterEach(() => {
   process.env.CRON_SECRET = original;
@@ -61,8 +55,6 @@ describe.each(ROUTES)('$job cron auth', ({ path }) => {
     const res = await call(path, headers);
     expect(res.status).toBe(401);
     expect(extendTimetable).not.toHaveBeenCalled();
-    expect(expireStaleClaims).not.toHaveBeenCalled();
-    expect(runRefundGuard).not.toHaveBeenCalled();
   });
 
   it('401s when CRON_SECRET is unset, rather than letting anything through', async () => {
@@ -72,7 +64,5 @@ describe.each(ROUTES)('$job cron auth', ({ path }) => {
       expect(res.status).toBe(401);
     }
     expect(extendTimetable).not.toHaveBeenCalled();
-    expect(expireStaleClaims).not.toHaveBeenCalled();
-    expect(runRefundGuard).not.toHaveBeenCalled();
   });
 });

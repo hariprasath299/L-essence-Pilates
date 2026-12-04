@@ -190,14 +190,20 @@ describe.skipIf(!hasDb)('credits ledger (integration — requires DATABASE_URL)'
       expect(original.remaining).toBe(1);
       expect(await getBalance(user.id)).toBe(1);
 
-      // case 2: original expires between spend and refund → fresh refund grant
+      // case 2: original expires between spend and refund → fresh refund grant.
+      // The lapse is written, not waited for: a sub-second lifetime has to
+      // outlast the spend's round trips, and on a slow link it doesn't. One
+      // day sorts ahead of case 1's three, so FIFO spends from this grant.
       const shortId = await db.$transaction(async (tx) => {
-        return (await grantCredits(tx, user.id, 1, 'casual', new Date(Date.now() + 800)))
+        return (await grantCredits(tx, user.id, 1, 'casual', new Date(Date.now() + DAY_MS)))
           .grant.id;
       });
       const b2 = await makeBooking(user.id);
       await db.$transaction((tx) => spendCredit(tx, user.id, 'booking_spend', b2.id));
-      await new Promise((r) => setTimeout(r, 900));
+      await db.creditGrant.update({
+        where: { id: shortId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
       await db.$transaction((tx) => refundCredit(tx, user.id, b2.id));
       const short = await db.creditGrant.findUniqueOrThrow({ where: { id: shortId } });
       expect(short.remaining).toBe(0); // untouched — it had expired
@@ -228,14 +234,19 @@ describe.skipIf(!hasDb)('credits ledger (integration — requires DATABASE_URL)'
         '../src/server/services/credits'
       );
       const user = await makeUser('expiry');
-      await db.$transaction(async (tx) => {
-        await grantCredits(tx, user.id, 3, 'intro', new Date(Date.now() + 400));
+      const introId = await db.$transaction(async (tx) => {
+        const intro = await grantCredits(tx, user.id, 3, 'intro', new Date(Date.now() + DAY_MS));
         await grantCredits(tx, user.id, 5, 'pack_5', new Date(Date.now() + 90 * DAY_MS));
+        return intro.grant.id;
       });
       const booking = await makeBooking(user.id);
       // spends 1 from the intro grant (earliest expiry) → 2 left to expire
       await db.$transaction((tx) => spendCredit(tx, user.id, 'booking_spend', booking.id));
-      await new Promise((r) => setTimeout(r, 500));
+      // lapse it by hand rather than by sleeping (see the refund test)
+      await db.creditGrant.update({
+        where: { id: introId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
 
       const expired = await db.$transaction((tx) => expireCredits(tx, user.id));
       expect(expired).toBe(2);
@@ -263,6 +274,9 @@ describe.skipIf(!hasDb)('credits ledger (integration — requires DATABASE_URL)'
 
       const WORKERS = 4;
       const OPS = 12;
+      // four workers queue on one user's ledger lock; Prisma's 2s/5s defaults
+      // count that queueing as failure before the ledger has been tested
+      const ROOMY = { maxWait: 20_000, timeout: 60_000 };
       const rand = (n: number) => Math.floor(Math.random() * n);
 
       const worker = async (): Promise<void> => {
@@ -281,20 +295,22 @@ describe.skipIf(!hasDb)('credits ledger (integration — requires DATABASE_URL)'
                   'admin',
                   ttl === null ? null : new Date(Date.now() + ttl),
                 ),
+                ROOMY,
               );
             } else if (dice < 7) {
               const booking = await makeBooking(user.id);
-              await db.$transaction((tx) =>
-                spendCredit(tx, user.id, 'booking_spend', booking.id),
+              await db.$transaction(
+                (tx) => spendCredit(tx, user.id, 'booking_spend', booking.id),
+                ROOMY,
               );
               spentBookings.push(booking.id);
             } else if (dice < 9) {
               const target = spentBookings.splice(rand(spentBookings.length), 1)[0];
               if (target) {
-                await db.$transaction((tx) => refundCredit(tx, user.id, target));
+                await db.$transaction((tx) => refundCredit(tx, user.id, target), ROOMY);
               }
             } else {
-              await db.$transaction((tx) => expireCredits(tx, user.id));
+              await db.$transaction((tx) => expireCredits(tx, user.id), ROOMY);
             }
           } catch (error) {
             if (!(error instanceof InsufficientCredits)) throw error;
@@ -302,7 +318,11 @@ describe.skipIf(!hasDb)('credits ledger (integration — requires DATABASE_URL)'
         }
       };
 
-      await Promise.all(Array.from({ length: WORKERS }, () => worker()));
+      // let every worker finish before judging: a rejected Promise.all leaves
+      // the others writing ledger rows underneath the suite's cleanup, which
+      // then fails on the foreign key and strands its fixtures in the database
+      const settled = await Promise.allSettled(Array.from({ length: WORKERS }, () => worker()));
+      for (const s of settled) if (s.status === 'rejected') throw s.reason;
 
       // replay: every balanceAfter must equal the previous plus its delta,
       // starting at 0, never dipping negative

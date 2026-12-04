@@ -8,7 +8,6 @@ import { defineConfig } from 'vitest/config';
 //
 //   stripe-webhook — replay of every handled event type (state changes only
 //                    ever happen on a webhook, and Stripe redelivers)
-//   presale        — the 100-place sequence race
 //   credits        — the ledger property test under concurrent workers
 //   billing        — grants, dunning, freeze matrix, cancellation
 //   booking        — the capacity race and the 12h refund boundary
@@ -21,7 +20,6 @@ export default defineConfig({
     environment: 'node',
     include: [
       'tests/stripe-webhook.test.ts',
-      'tests/presale.test.ts',
       'tests/credits.test.ts',
       'tests/billing.test.ts',
       'tests/booking.test.ts',
@@ -30,6 +28,9 @@ export default defineConfig({
     setupFiles: ['tests/money-guard.ts'],
     // these suites share one Neon database and assert on global counts
     fileParallelism: false,
+    // these are integration tests over the network to Neon, not unit tests:
+    // the 5s default fails healthy tests from anywhere far from Sydney
+    testTimeout: 30_000,
   },
   resolve: {
     alias: {
