@@ -35,7 +35,7 @@
   --color-bg: var(--color-neutral-100);
   --color-text: var(--color-neutral-900);
   --color-accent: var(--color-accent-500);
-  --color-divider: #e3e1de; /* the hairline — its own token, warmer than neutral-200 */
+  --color-divider: #d6d3cf; /* the hairline — its own token, neutral-200 in lightness but warmer (darkened from #e3e1de 2026-12-05: too faint to see) */
 
   /* — type — */
   --font-heading: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
