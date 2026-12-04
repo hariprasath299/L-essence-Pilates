@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/site-nav';
+import { getCurrentUser } from '@/server/lib/session';
 import { MEL, openingDayUtc } from '@/server/lib/time';
 import { listSessions } from '@/server/services/booking';
 import { TimetableView } from './timetable-view';
@@ -21,15 +22,24 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function TimetablePage() {
-  const today = DateTime.now().setZone(MEL).startOf('day');
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default async function TimetablePage({ searchParams }: { searchParams: SearchParams }) {
+  const later = (await searchParams).week === '2';
+  const user = await getCurrentUser();
+  const now = DateTime.now().setZone(MEL);
   const opening = DateTime.fromJSDate(openingDayUtc()).setZone(MEL);
-  // The week on display: the current Melbourne week — or opening week while
-  // the studio hasn't opened, since the timetable only exists from Mon 5 Oct.
-  const weekStart = DateTime.max(today.startOf('week'), opening.startOf('week'));
-  const weekEnd = weekStart.plus({ days: 6 }).endOf('day');
-  const sessions = await listSessions(weekStart.toUTC().toJSDate(), weekEnd.toUTC().toJSDate());
-  const defaultDay = DateTime.max(today, weekStart).toFormat('yyyy-LL-dd');
+  // The week on display is the next seven days starting today — every row is a
+  // class that can still be booked, not a Monday that has already happened —
+  // or opening week while the studio hasn't opened. `?week=2` is the seven
+  // days after that: members book 14 days out and need to see them.
+  const firstDay = DateTime.max(now.startOf('day'), opening).plus({ days: later ? 7 : 0 });
+  const lastDay = firstDay.plus({ days: 6 }).endOf('day');
+  const sessions = await listSessions(
+    firstDay.toUTC().toJSDate(),
+    lastDay.toUTC().toJSDate(),
+    user?.id,
+  );
 
   return (
     <div className="pg-timetable">
@@ -45,9 +55,12 @@ export default async function TimetablePage() {
         </header>
         <hr className="rule" />
         <TimetableView
+          key={firstDay.toISODate()}
           sessions={sessions}
-          weekStart={weekStart.toFormat('yyyy-LL-dd')}
-          defaultDay={defaultDay}
+          firstDay={firstDay.toFormat('yyyy-LL-dd')}
+          now={now.toUTC().toISO() ?? ''}
+          signedIn={Boolean(user)}
+          later={later}
         />
         <footer className="page-foot">
           © 2026 L&rsquo;Essence Pilates · 214 High Street, Northcote ·{' '}

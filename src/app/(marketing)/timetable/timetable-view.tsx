@@ -2,15 +2,20 @@
 
 import { DateTime } from 'luxon';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import type { SessionView } from '@/server/services/booking';
 
 // Client half of /timetable: the prototype's day segmented control, class-type
 // and instructor filters, and row rendering — over live sessions instead of
 // its hardcoded week. Copy (empty state, availability, buttons) verbatim.
+//
+// The row's button does what the page's own sentence promises ("Book from the
+// row — one tap, one credit"): signed in, it calls the booking or waitlist
+// endpoint and re-reads the page; signed out, it goes to sign-in and comes
+// straight back here.
 
 const MEL = 'Australia/Melbourne';
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 const melDayKey = (iso: string) =>
   DateTime.fromISO(iso).setZone(MEL).toFormat('yyyy-LL-dd');
@@ -18,24 +23,52 @@ const melTime = (iso: string) => DateTime.fromISO(iso).setZone(MEL).toFormat('H:
 
 export function TimetableView({
   sessions,
-  weekStart,
-  defaultDay,
+  firstDay,
+  now,
+  signedIn,
+  later,
 }: {
   sessions: SessionView[];
-  weekStart: string; // Melbourne Monday, yyyy-LL-dd
-  defaultDay: string;
+  firstDay: string; // first Melbourne day on display, yyyy-LL-dd
+  now: string; // the server's instant, so "already started" never disagrees with it
+  signedIn: boolean;
+  later: boolean; // showing the second week of the booking window
 }) {
-  const [day, setDay] = useState(defaultDay);
+  const router = useRouter();
+  const [day, setDay] = useState(firstDay);
   const [type, setType] = useState('');
   const [instructor, setInstructor] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const days = useMemo(() => {
-    const monday = DateTime.fromISO(weekStart, { zone: MEL });
-    return DAY_LABELS.map((label, i) => ({
-      label,
-      key: monday.plus({ days: i }).toFormat('yyyy-LL-dd'),
-    }));
-  }, [weekStart]);
+    const first = DateTime.fromISO(firstDay, { zone: MEL });
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = first.plus({ days: i });
+      return { label: d.toFormat('ccc'), key: d.toFormat('yyyy-LL-dd') };
+    });
+  }, [firstDay]);
+
+  async function act(session: SessionView, kind: 'bookings' | 'waitlist/join') {
+    setBusyId(session.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/${kind}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId: session.id }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? 'That did not go through. Try again.');
+      } else {
+        router.refresh();
+      }
+    } catch {
+      setError('Network trouble. Check your connection and try again.');
+    }
+    setBusyId(null);
+  }
 
   const types = useMemo(
     () => [...new Set(sessions.map((s) => s.classType))].sort(),
@@ -46,13 +79,15 @@ export function TimetableView({
     [sessions],
   );
 
+  const started = Date.parse(now);
   const rows = sessions.filter(
     (s) =>
+      Date.parse(s.startsAt) > started &&
       melDayKey(s.startsAt) === day &&
       (!type || s.classType === type) &&
       (!instructor || s.instructor === instructor),
   );
-  const dayLabel = days.find((d) => d.key === day)?.label ?? DAY_LABELS[0];
+  const dayLabel = days.find((d) => d.key === day)?.label ?? days[0].label;
 
   return (
     <>
@@ -99,6 +134,12 @@ export function TimetableView({
       </section>
       <hr className="rule" />
       <section className="sched" aria-live="polite">
+        {error && (
+          <p className="empty" role="alert">
+            {error}{' '}
+            {error.includes('no credits') && <Link href="/pricing">See what credits cost.</Link>}
+          </p>
+        )}
         <table className="table">
           <thead>
             <tr>
@@ -136,22 +177,40 @@ export function TimetableView({
                   )}
                 </td>
                 <td className="t-book">
-                  {s.spotsLeft === 0 ? (
+                  {s.mine?.bookingStatus === 'booked' ? (
+                    <button type="button" className="btn btn-secondary" disabled>
+                      Booked
+                    </button>
+                  ) : s.mine?.waitlistPosition != null ? (
+                    <button type="button" className="btn btn-secondary" disabled>
+                      Waitlist #{s.mine.waitlistPosition}
+                    </button>
+                  ) : !signedIn ? (
                     <Link
+                      className={s.spotsLeft === 0 ? 'btn btn-secondary' : 'btn btn-primary'}
+                      href={`/login?next=${encodeURIComponent(later ? '/timetable?week=2' : '/timetable')}`}
+                      style={{ textDecoration: 'none' }}
+                    >
+                      {s.spotsLeft === 0 ? 'Join waitlist' : 'Book'}
+                    </Link>
+                  ) : s.spotsLeft === 0 ? (
+                    <button
+                      type="button"
                       className="btn btn-secondary"
-                      href="/portal?go=book"
-                      style={{ textDecoration: 'none' }}
+                      disabled={busyId === s.id}
+                      onClick={() => act(s, 'waitlist/join')}
                     >
-                      Join waitlist
-                    </Link>
+                      {busyId === s.id ? 'Joining…' : 'Join waitlist'}
+                    </button>
                   ) : (
-                    <Link
+                    <button
+                      type="button"
                       className="btn btn-primary"
-                      href="/portal?go=book"
-                      style={{ textDecoration: 'none' }}
+                      disabled={busyId === s.id}
+                      onClick={() => act(s, 'bookings')}
                     >
-                      Book
-                    </Link>
+                      {busyId === s.id ? 'Booking…' : 'Book'}
+                    </button>
                   )}
                 </td>
               </tr>
@@ -164,6 +223,13 @@ export function TimetableView({
             week.
           </p>
         )}
+        <p className="empty">
+          {later ? (
+            <Link href="/timetable">Back to the next seven days</Link>
+          ) : (
+            <Link href="/timetable?week=2">The seven days after these</Link>
+          )}
+        </p>
       </section>
     </>
   );

@@ -297,7 +297,16 @@ function DashScreen({
           )}
         </>
       ) : (
-        <p>Nothing booked yet — your credits are ready.</p>
+        <p>
+          {balance > 0 ? (
+            'Nothing booked yet — your credits are ready.'
+          ) : (
+            <>
+              Nothing booked yet, and no credits to book with. The intro offer, packs and
+              memberships are on the <a href="/pricing">pricing page</a>.
+            </>
+          )}
+        </p>
       )}
       <div className="stack">
         <button
@@ -416,11 +425,10 @@ function BookScreen({
           );
         })}
       </div>
-      {rows.length === 0 && (
-        <p>
-          Nothing left today. The whole week is on the <Link href="/timetable">timetable</Link>.
-        </p>
-      )}
+      <p>
+        {rows.length === 0 ? 'Nothing left today. ' : 'These are today\u2019s. '}
+        The whole week is on the <Link href="/timetable">timetable</Link>.
+      </p>
       {error && (
         <p className="err" role="alert">
           {error}

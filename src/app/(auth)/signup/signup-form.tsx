@@ -43,7 +43,7 @@ export function SignupForm({ nextPath }: { nextPath: string | null }) {
         setPending(false);
         return;
       }
-      router.push(nextPath ?? '/');
+      router.push(nextPath ?? '/portal');
       router.refresh();
     } catch {
       setError('Network trouble. Check your connection and try again.');

@@ -369,3 +369,78 @@ img {
 .plate img {
   width: 100%;
 }
+
+/* — app bar (no prototype source): the one strip of navigation every
+   signed-in screen shares — brand back to the site, the screens this role may
+   open, sign out. Hairline under, links in the nav's own voice. — */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+/* the screen below the bar fills what is left, so the phone columns and the
+   desk grid still reach the bottom of the window without overshooting it */
+.app-shell > :not(.app-bar) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+/* three classes deep on purpose: these have to outrank the per-page
+   min-height: 100dvh rules, which load after this file */
+.app-shell .app-view .phone,
+.app-shell .app-view.pg-desk .app {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--leading);
+  padding: 0 var(--edge);
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-bg);
+  font-size: 14px;
+  line-height: var(--leading);
+}
+.app-bar a,
+.app-bar .app-signout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.app-bar .app-brand {
+  margin-right: auto;
+  font-family: var(--font-heading);
+  font-size: 18px;
+}
+.app-bar .app-links {
+  display: flex;
+  column-gap: var(--leading);
+}
+.app-bar a:hover,
+.app-bar .app-signout:hover,
+.app-bar a[aria-current='page'] {
+  color: var(--color-accent-700);
+}
+.app-bar .app-signout {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  /* staff on a phone: brand and sign out on the first line, screens below */
+  .app-bar-wide .app-links {
+    order: 3;
+    flex-basis: 100%;
+    border-top: 1px solid var(--color-divider);
+  }
+}

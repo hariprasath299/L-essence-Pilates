@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { roleHome } from '@/lib/role-home';
 import styles from '../auth.module.css';
 
 export function LoginForm({ nextPath }: { nextPath: string | null }) {
@@ -21,13 +22,14 @@ export function LoginForm({ nextPath }: { nextPath: string | null }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; user?: { role: string } };
       if (!res.ok) {
         setError(data.error ?? 'Something went wrong. Try again.');
         setPending(false);
         return;
       }
-      router.push(nextPath ?? '/');
+      // no destination asked for: each role lands on its own working screen
+      router.push(nextPath ?? roleHome(data.user?.role ?? 'member'));
       router.refresh();
     } catch {
       setError('Network trouble. Check your connection and try again.');

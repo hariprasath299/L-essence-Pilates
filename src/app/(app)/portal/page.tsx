@@ -55,6 +55,8 @@ export default async function PortalPage({ searchParams }: { searchParams: Searc
     .filter(
       (r) =>
         r.delta > 0 &&
+        // a refund hands back a credit that was already counted, it grants nothing
+        r.reason !== 'cancel_refund' &&
         DateTime.fromJSDate(r.createdAt).setZone(MEL).toFormat('yyyy-LL-dd') === todayKey,
     )
     .reduce((sum, r) => sum + r.delta, 0);
